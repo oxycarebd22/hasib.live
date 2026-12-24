@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.github
+.agents
+.env
+.env.local
+\*_local.ts
+_site
+.jekyll-cache
+legacy-jekyll
+Resource
+docs
+*.log
