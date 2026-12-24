@@ -1,0 +1,16 @@
+title: hasib.live
+email: hasib@example.com
+description: >- # hasib.live
+  I am a Cybersecurity Researcher specializing in web application and network penetration testing, vulnerability assessment, and custom security tool development.
+baseurl: ""
+url: "https://hasib.live"
+twitter_username: hasibislams
+github_username: hasibislams
+theme: minima
+markdown: kramdown
+theme_minify: true
+plugins:
+  - jekyll-feed
+  - jekyll-sitemap
+  - jekyll-seo-tag
+permalink: /:title/
