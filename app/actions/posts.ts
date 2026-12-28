@@ -21,8 +21,10 @@ function parsePost(formData: FormData) {
     excerpt: String(formData.get("excerpt") ?? ""),
     content: String(formData.get("content") ?? ""),
     coverImage: String(formData.get("coverImage") ?? "").trim(),
-    published: formData.get("published") === "on",
-    tags: String(formData.get("tags") ?? "")
+  published: formData.get("published") === "on",
+  status: String(formData.get("status") ?? "published"),
+  publishAt: String(formData.get("publishAt") ?? "").trim(),
+  tags: String(formData.get("tags") ?? "")
       .split(",")
       .map((tag) => tag.trim())
       .filter(Boolean),
@@ -43,8 +45,9 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
   }
 
   try {
+    const publishAt = parsed.data.publishAt ? new Date(parsed.data.publishAt) : null;
     await prisma.post.create({
-      data: { ...parsed.data, authorId: admin.id },
+      data: { ...parsed.data, publishAt, authorId: admin.id },
     });
 
     await auditLog({
@@ -79,9 +82,10 @@ export async function updatePostAction(_prev: FormState, formData: FormData): Pr
   }
 
   try {
+    const publishAt = parsed.data.publishAt ? new Date(parsed.data.publishAt) : null;
     await prisma.post.update({
       where: { id },
-      data: parsed.data,
+      data: { ...parsed.data, publishAt },
     });
 
     await auditLog({

@@ -7,22 +7,28 @@ export const dynamic = "force-dynamic";
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; tag?: string }>;
 }) {
-  const { q } = await searchParams;
+  const { q, tag } = await searchParams;
   const query = q?.trim();
+  const tagFilter = tag?.trim();
 
-  const [posts, projects] = await Promise.all([
-    query
+  const postWhere: any = { published: true };
+  if (query) {
+    postWhere.OR = [
+      { title: { contains: query, mode: "insensitive" } },
+      { excerpt: { contains: query, mode: "insensitive" } },
+      { content: { contains: query, mode: "insensitive" } },
+    ];
+  }
+  if (tagFilter) {
+    postWhere.tags = { has: tagFilter };
+  }
+
+  const [posts, projects, allTags] = await Promise.all([
+    Object.keys(postWhere).length > 1 || tagFilter
       ? prisma.post.findMany({
-          where: {
-            published: true,
-            OR: [
-              { title: { contains: query, mode: "insensitive" } },
-              { excerpt: { contains: query, mode: "insensitive" } },
-              { content: { contains: query, mode: "insensitive" } },
-            ],
-          },
+          where: postWhere,
           orderBy: { createdAt: "desc" },
         })
       : [],
@@ -38,7 +44,13 @@ export default async function SearchPage({
           orderBy: { createdAt: "desc" },
         })
       : [],
+    prisma.post.findMany({
+      where: { published: true },
+      select: { tags: true },
+    }),
   ]);
+
+  const tags = [...new Set(allTags.flatMap((p) => p.tags))].sort();
 
   return (
     <section className="section">
@@ -46,7 +58,11 @@ export default async function SearchPage({
         <div className="page-header">
           <div>
             <p className="eyebrow">Search</p>
-            <h1>{query ? `Results for "${query}"` : "Search"}</h1>
+            <h1>
+            {query || tagFilter
+              ? `Results${query ? ` for "${query}"` : ""}${tagFilter ? ` (tag: ${tagFilter})` : ""}`
+              : "Search"}
+          </h1>
             <p className="lead">
               Search across research posts and projects.
             </p>
@@ -65,15 +81,28 @@ export default async function SearchPage({
               className="input"
             />
           </label>
+          <label htmlFor="tag" className="field">
+            <span className="field-label">Tag</span>
+            <select id="tag" name="tag" defaultValue={tagFilter || ""} className="input">
+              <option value="">All tags</option>
+              {tags.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+          </label>
           <button type="submit" className="btn btn-primary">
             Search
           </button>
         </form>
 
-        {query && posts.length === 0 && projects.length === 0 ? (
-          <div className="card empty">
-            <p>No results found for "{query}".</p>
-          </div>
+        {query || tagFilter ? (
+          posts.length === 0 && projects.length === 0 ? (
+            <div className="card empty">
+              <p>No results found{query ? ` for "${query}"` : ""}{tagFilter ? ` with tag "${tagFilter}"` : ""}.</p>
+            </div>
+          ) : null
         ) : null}
 
         {posts.length > 0 && (

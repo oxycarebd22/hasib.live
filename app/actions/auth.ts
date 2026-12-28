@@ -27,6 +27,15 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { error: "Invalid email or password." };
   }
 
+  if (!admin.isActive) {
+    return { error: "Account is deactivated. Contact an administrator." };
+  }
+
+  await prisma.admin.update({
+    where: { id: admin.id },
+    data: { lastLogin: new Date() },
+  });
+
   await createSession({ id: admin.id, email: admin.email });
 
   await auditLog({

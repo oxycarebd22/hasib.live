@@ -12,9 +12,16 @@ const links = [
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/audit", label: "Audit Log" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/media", label: "Media" },
+  { href: "/admin/users", label: "Users" },
+  { href: "/admin/roles", label: "Roles" },
+  { href: "/admin/profile", label: "Profile" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/messages", label: "Messages" },
+  { href: "/admin/comments", label: "Comments" },
+  { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/newsletter", label: "Newsletter" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import type { FormState } from "@/lib/form-state";
 
 export type PostInitial = {
@@ -11,6 +12,8 @@ export type PostInitial = {
   content: string;
   coverImage: string;
   published: boolean;
+  status: string;
+  publishAt: string;
   tags: string[];
 };
 
@@ -22,6 +25,7 @@ export function PostForm({
   initial: PostInitial | null;
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
+  const [content, setContent] = useState(initial?.content ?? "");
 
   return (
     <form action={formAction} className="form">
@@ -74,9 +78,10 @@ export function PostForm({
           id="coverImage"
           name="coverImage"
           defaultValue={initial?.coverImage ?? ""}
-          placeholder="/resources/certificates/cissp.png or https://..."
+          placeholder="/uploads/image.jpg or https://..."
           className="input"
         />
+        <span className="hint">Upload via the media library and paste the URL here.</span>
       </div>
 
       <div className="field">
@@ -92,21 +97,42 @@ export function PostForm({
       </div>
 
       <div className="field">
-        <label htmlFor="content">Content (Markdown)</label>
-        <textarea
-          id="content"
-          name="content"
-          required
-          rows={22}
-          defaultValue={initial?.content}
-          className="input textarea"
+        <label htmlFor="content">Content</label>
+        <RichTextEditor
+          value={content}
+          onChange={setContent}
+          placeholder="Write your post content here..."
         />
+        <input type="hidden" name="content" value={content} />
       </div>
 
       <label className="check">
         <input type="checkbox" name="published" defaultChecked={initial?.published ?? true} />
         <span>Published</span>
       </label>
+
+      <div className="grid two">
+        <div className="field">
+          <label htmlFor="status">Status</label>
+          <select id="status" name="status" defaultValue={initial?.status ?? "published"} className="input">
+            <option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="published">Published</option>
+            <option value="archived">Archived</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="publishAt">Publish at</label>
+          <input
+            id="publishAt"
+            name="publishAt"
+            type="datetime-local"
+            defaultValue={initial?.publishAt ?? ""}
+            className="input"
+          />
+          <span className="hint">For scheduled posts only.</span>
+        </div>
+      </div>
 
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={pending}>

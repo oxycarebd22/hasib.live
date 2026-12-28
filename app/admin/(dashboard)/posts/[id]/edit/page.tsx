@@ -33,6 +33,8 @@ export default async function EditPostPage({ params }: { params: Promise<{ id: s
             content: post.content,
             coverImage: post.coverImage ?? "",
             published: post.published,
+            status: post.status,
+            publishAt: post.publishAt ? post.publishAt.toISOString().slice(0, 16) : "",
             tags: post.tags,
           }}
         />

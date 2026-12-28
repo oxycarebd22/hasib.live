@@ -22,6 +22,8 @@ export const postInputSchema = z.object({
   content: z.string().min(1, "Post content is required."),
   coverImage: httpUrl.optional().default(""),
   published: z.boolean().default(true),
+  status: z.enum(["draft", "scheduled", "published", "archived"]).default("published"),
+  publishAt: z.string().optional().default(""),
   tags: z.array(z.string().trim().min(1)).default([]),
 });
 

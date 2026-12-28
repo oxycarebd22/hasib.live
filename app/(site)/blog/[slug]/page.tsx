@@ -18,6 +18,19 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const html = await markdownToHtml(post.content);
 
+  const [prevPost, nextPost] = await Promise.all([
+    prisma.post.findFirst({
+      where: { published: true, createdAt: { lt: post.createdAt } },
+      orderBy: { createdAt: "desc" },
+      select: { slug: true, title: true },
+    }),
+    prisma.post.findFirst({
+      where: { published: true, createdAt: { gt: post.createdAt } },
+      orderBy: { createdAt: "asc" },
+      select: { slug: true, title: true },
+    }),
+  ]);
+
   return (
     <article className="section">
       <div className="container narrow">
@@ -35,7 +48,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               })}
             </time>
             <span>·</span>
-            <span>{post.author.email}</span>
+            <Link href={`/author/${post.author.email}`}>{post.author.email.split("@")[0]}</Link>
           </div>
           <h1>{post.title}</h1>
           <p className="lead">{post.excerpt}</p>
@@ -56,6 +69,23 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         ) : null}
 
         <div className="post-content content" dangerouslySetInnerHTML={{ __html: html }} />
+
+        <div className="post-nav">
+          {prevPost ? (
+            <Link href={`/blog/${prevPost.slug}`} className="post-nav-link">
+              ← {prevPost.title}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {nextPost ? (
+            <Link href={`/blog/${nextPost.slug}`} className="post-nav-link">
+              {nextPost.title} →
+            </Link>
+          ) : (
+            <span />
+          )}
+        </div>
 
         <footer className="post-footer">
           <Link href="/contact" className="btn btn-primary">

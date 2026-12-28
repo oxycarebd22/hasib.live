@@ -83,6 +83,31 @@ async function main() {
     create: { email, passwordHash },
   });
 
+  // Ensure default roles exist
+  const defaultRoles = [
+    { name: "super_admin", permissions: ["*"] },
+    { name: "editor", permissions: ["posts:read", "posts:write", "posts:delete", "projects:read", "projects:write", "projects:delete", "messages:read"] },
+    { name: "author", permissions: ["posts:read", "posts:write"] },
+    { name: "viewer", permissions: ["posts:read", "projects:read", "analytics:read"] },
+  ];
+
+  for (const r of defaultRoles) {
+    await prisma.role.upsert({
+      where: { name: r.name },
+      update: { permissions: r.permissions },
+      create: { name: r.name, permissions: r.permissions },
+    });
+  }
+
+  // Assign admin to super_admin role
+  const superAdminRole = await prisma.role.findUnique({ where: { name: "super_admin" } });
+  if (superAdminRole) {
+    await prisma.admin.update({
+      where: { id: admin.id },
+      data: { roleId: superAdminRole.id, isActive: true },
+    });
+  }
+
   await prisma.post.upsert({
     where: { slug: welcomePost.slug },
     update: welcomePost,

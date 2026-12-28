@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSetting } from "@/lib/settings";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { MobileNav } from "@/components/mobile-nav";
 
 const links = [
   { href: "/", label: "Home" },
@@ -38,6 +39,7 @@ export async function SiteHeader() {
           ))}
         </nav>
         <ThemeToggle />
+        <MobileNav />
         <Link href="/admin" className="btn btn-ghost nav-admin">
           Admin
         </Link>
