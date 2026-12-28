@@ -14,13 +14,25 @@ export function ThemeToggle() {
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches
     const initial = stored || (prefersDark ? "dark" : "light")
     setTheme(initial)
-    document.documentElement.setAttribute("data-theme", initial)
+    if (initial === "dark") {
+      document.documentElement.classList.add("dark")
+      document.documentElement.removeAttribute("data-theme")
+    } else {
+      document.documentElement.classList.remove("dark")
+      document.documentElement.setAttribute("data-theme", "light")
+    }
   }, [])
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark"
     setTheme(next)
-    document.documentElement.setAttribute("data-theme", next)
+    if (next === "dark") {
+      document.documentElement.classList.add("dark")
+      document.documentElement.removeAttribute("data-theme")
+    } else {
+      document.documentElement.classList.remove("dark")
+      document.documentElement.setAttribute("data-theme", "light")
+    }
     localStorage.setItem("theme", next)
   }
 

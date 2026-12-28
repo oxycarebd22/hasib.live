@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "@/app/actions/auth";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
   { href: "/admin", label: "Dashboard" },
@@ -25,6 +26,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="sidebar-foot">
           <Link href="/">← Public site</Link>
+          <ThemeToggle />
           <form action={logoutAction}>
             <button type="submit" className="btn btn-ghost btn-full">
               Log out

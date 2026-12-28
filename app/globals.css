@@ -12,8 +12,8 @@
   --border: #1f3350;
   --border-strong: #2b4768;
   --text: #e8eef8;
-  --muted: #64748b;
-  --muted-foreground: #94a3b8;
+  --muted: #94a3b8;
+  --muted-foreground: #cbd5e1;
   --accent: #22d3ee;
   --accent-2: #60a5fa;
   --danger: #fb7185;
@@ -66,7 +66,7 @@ body {
     radial-gradient(1100px 500px at 80% -10%, rgba(34, 211, 238, 0.12), transparent 60%),
     radial-gradient(900px 400px at 0% 0%, rgba(96, 165, 250, 0.1), transparent 55%),
     var(--bg);
-  color: var(--text);
+  color: var(--foreground);
   font-family: var(--font);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -1130,36 +1130,6 @@ p {
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-.dark {
-  --background: #080f1a;
-  --foreground: #e8eef8;
-  --card: #101c30;
-  --card-foreground: #e8eef8;
-  --popover: #101c30;
-  --popover-foreground: #e8eef8;
-  --primary: #22d3ee;
-  --primary-foreground: #041018;
-  --secondary: #14243d;
-  --secondary-foreground: #e8eef8;
-  --muted: #64748b;
-  --muted-foreground: #94a3b8;
-  --accent: #22d3ee;
-  --accent-foreground: #041018;
-  --destructive: #fb7185;
-  --destructive-foreground: #080f1a;
-  --border: #1f3350;
-  --input: #1f3350;
-  --ring: #22d3ee;
-  --sidebar: #0b1424;
-  --sidebar-foreground: #e8eef8;
-  --sidebar-primary: #22d3ee;
-  --sidebar-primary-foreground: #041018;
-  --sidebar-accent: #14243d;
-  --sidebar-accent-foreground: #e8eef8;
-  --sidebar-border: #1f3350;
-  --sidebar-ring: #22d3ee;
-}
-
 html[data-theme="light"] {
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -1171,8 +1141,8 @@ html[data-theme="light"] {
   --primary-foreground: #041018;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
-  --muted: #94a3b8;
-  --muted-foreground: #64748b;
+  --muted: #64748b;
+  --muted-foreground: #475569;
   --accent: #22d3ee;
   --accent-foreground: #041018;
   --destructive: #fb7185;
@@ -1196,8 +1166,8 @@ html[data-theme="light"] {
   --border: #cbd5e1;
   --border-strong: #94a3b8;
   --text: #0f172a;
-  --muted: #94a3b8;
-  --muted-foreground: #64748b;
+  --muted: #64748b;
+  --muted-foreground: #475569;
   --accent: #22d3ee;
   --accent-2: #60a5fa;
   --danger: #fb7185;
