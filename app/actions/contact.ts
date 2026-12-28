@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { auditLog } from "@/lib/audit";
 import { fieldErrorsFromIssues, type FormState } from "@/lib/form-state";
 
 const contactSchema = z.object({
@@ -31,6 +32,12 @@ export async function submitContactAction(_prev: FormState, formData: FormData):
       email: parsed.data.email,
       message: parsed.data.message,
     },
+  });
+
+  await auditLog({
+    action: "CREATE",
+    entity: "ContactMessage",
+    metadata: { name: parsed.data.name, email: parsed.data.email },
   });
 
   revalidatePath("/");

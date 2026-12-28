@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { auditLog } from "@/lib/audit";
 import { fieldErrorsFromIssues, type FormState } from "@/lib/form-state";
 import { projectInputSchema } from "@/lib/validation";
 import { slugify } from "@/lib/slug";
@@ -46,6 +47,13 @@ export async function createProjectAction(_prev: FormState, formData: FormData):
     await prisma.project.create({
       data: { ...parsed.data, ownerId: admin.id },
     });
+
+    await auditLog({
+      action: "CREATE",
+      entity: "Project",
+      actorId: admin.id,
+      metadata: { slug: parsed.data.slug, title: parsed.data.title },
+    });
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "That slug is already in use. Choose another." };
@@ -76,6 +84,14 @@ export async function updateProjectAction(_prev: FormState, formData: FormData):
       where: { id },
       data: parsed.data,
     });
+
+    await auditLog({
+      action: "UPDATE",
+      entity: "Project",
+      entityId: id,
+      actorId: admin.id,
+      metadata: { slug: parsed.data.slug, title: parsed.data.title },
+    });
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "That slug is already in use. Choose another." };
@@ -99,6 +115,12 @@ export async function deleteProjectAction(formData: FormData): Promise<void> {
 
   try {
     await prisma.project.delete({ where: { id } });
+
+    await auditLog({
+      action: "DELETE",
+      entity: "Project",
+      entityId: id,
+    });
   } catch (error) {
     if (typeof error === "object" && error !== null && (error as { code?: string }).code === "P2025") {
       redirect("/admin/projects?missing=1");

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { auditLog } from "@/lib/audit";
 import { fieldErrorsFromIssues, type FormState } from "@/lib/form-state";
 import { postInputSchema } from "@/lib/validation";
 import { slugify } from "@/lib/slug";
@@ -45,6 +46,13 @@ export async function createPostAction(_prev: FormState, formData: FormData): Pr
     await prisma.post.create({
       data: { ...parsed.data, authorId: admin.id },
     });
+
+    await auditLog({
+      action: "CREATE",
+      entity: "Post",
+      actorId: admin.id,
+      metadata: { slug: parsed.data.slug, title: parsed.data.title },
+    });
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "That slug is already in use. Choose another." };
@@ -75,6 +83,14 @@ export async function updatePostAction(_prev: FormState, formData: FormData): Pr
       where: { id },
       data: parsed.data,
     });
+
+    await auditLog({
+      action: "UPDATE",
+      entity: "Post",
+      entityId: id,
+      actorId: admin.id,
+      metadata: { slug: parsed.data.slug, title: parsed.data.title },
+    });
   } catch (error) {
     if (isUniqueViolation(error)) {
       return { error: "That slug is already in use. Choose another." };
@@ -98,6 +114,12 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 
   try {
     await prisma.post.delete({ where: { id } });
+
+    await auditLog({
+      action: "DELETE",
+      entity: "Post",
+      entityId: id,
+    });
   } catch (error) {
     if (typeof error === "object" && error !== null && (error as { code?: string }).code === "P2025") {
       redirect("/admin/posts?missing=1");
@@ -112,7 +134,7 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 }
 
 export async function togglePostAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const id = String(formData.get("id") ?? "");
   const post = await prisma.post.findUnique({ where: { id } });
@@ -124,6 +146,14 @@ export async function togglePostAction(formData: FormData): Promise<void> {
   await prisma.post.update({
     where: { id },
     data: { published: !post.published },
+  });
+
+  await auditLog({
+    action: post.published ? "DELETE" : "UPDATE",
+    entity: "Post",
+    entityId: id,
+    actorId: admin.id,
+    metadata: { published: !post.published },
   });
 
   revalidatePath("/");

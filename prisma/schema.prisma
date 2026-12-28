@@ -59,3 +59,37 @@ model ContactMessage {
   message   String
   createdAt DateTime @default(now())
 }
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  referrer  String?
+  userAgent String?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([path, createdAt])
+}
+
+model Visit {
+  id        String   @id @default(cuid())
+  sessionId String   @unique
+  pageViews Int      @default(1)
+  duration  Int      @default(0)
+  bounced   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String   // CREATE, UPDATE, DELETE, LOGIN, LOGOUT
+  entity    String   // Post, Project, ContactMessage, Admin
+  entityId  String?
+  actorId   String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  @@index([action, entity, createdAt])
+  @@index([actorId, createdAt])
+}

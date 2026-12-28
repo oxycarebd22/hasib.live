@@ -5,51 +5,93 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --bg: #080f1a;
-  --bg-soft: #0b1424;
-  --surface: #101c30;
+  /* Design tokens (canonical) */
+  --token-bg-primary: #080D19;
+  --token-bg-secondary: #0D1424;
+  --token-bg-card: #131D30;
+  --token-brand-primary: #3B82F6;
+  --token-brand-secondary: #8B5CF6;
+  --token-brand-accent: #22D3EE;
+  --token-text-primary: #F8FAFC;
+  --token-text-secondary: #94A3B8;
+  --token-border-default: #25334A;
+  --token-success: #10B981;
+  --token-warning: #F59E0B;
+  --token-danger: #EF4444;
+  --token-radius-card: 14px;
+  --token-radius-button: 10px;
+
+  /* Background */
+  --bg: var(--token-bg-primary);
+  --bg-soft: var(--token-bg-secondary);
+  --surface: var(--token-bg-secondary);
   --surface-2: #14243d;
-  --border: #1f3350;
-  --border-strong: #2b4768;
-  --text: #e8eef8;
-  --muted: #94a3b8;
-  --muted-foreground: #cbd5e1;
-  --accent: #22d3ee;
+  --background: var(--token-bg-primary);
+
+  /* Cards / surfaces */
+  --card: var(--token-bg-card);
+  --popover: var(--token-bg-card);
+  --card-foreground: var(--token-text-primary);
+  --popover-foreground: var(--token-text-primary);
+
+  /* Brand */
+  --accent: var(--token-brand-accent);
+  --brand-primary: var(--token-brand-primary);
+  --brand-secondary: var(--token-brand-secondary);
+  --brand-accent: var(--token-brand-accent);
+  --primary: var(--token-brand-accent);
   --accent-2: #60a5fa;
-  --danger: #fb7185;
-  --success: #34d399;
+
+  /* Typography */
+  --text: var(--token-text-primary);
+  --text-primary: var(--token-text-primary);
+  --text-secondary: var(--token-text-secondary);
+  --foreground: var(--token-text-primary);
+  --muted: #94a3b8;
+  --muted-foreground: var(--token-text-secondary);
+
+  /* Borders */
+  --border: var(--token-border-default);
+  --border-default: var(--token-border-default);
+  --border-strong: #2b4768;
+  --input: var(--token-border-default);
+
+  /* Status */
+  --success: var(--token-success);
+  --warning: var(--token-warning);
+  --danger: var(--token-danger);
+  --destructive: var(--token-danger);
+  --destructive-foreground: #080f1a;
+  --success-foreground: #041018;
+  --warning-foreground: #041018;
+
+  /* Radius */
   --radius: 0.625rem;
+  --radius-card: var(--token-radius-card);
+  --radius-button: var(--token-radius-button);
   --radius-sm: 9px;
   --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
   --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --background: #080f1a;
-  --foreground: #e8eef8;
-  --card: #101c30;
-  --card-foreground: #e8eef8;
-  --popover: #101c30;
-  --popover-foreground: #e8eef8;
-  --primary: #22d3ee;
+
+  /* Semantic / shadcn */
   --primary-foreground: #041018;
   --secondary: #14243d;
   --secondary-foreground: #e8eef8;
   --accent-foreground: #041018;
-  --destructive: #fb7185;
-  --destructive-foreground: #080f1a;
-  --input: #1f3350;
-  --ring: #22d3ee;
-  --chart-1: #22d3ee;
+  --ring: var(--token-brand-accent);
+  --chart-1: var(--token-brand-accent);
   --chart-2: #60a5fa;
   --chart-3: #94a3b8;
   --chart-4: #64748b;
   --chart-5: #475569;
   --sidebar: #0b1424;
   --sidebar-foreground: #e8eef8;
-  --sidebar-primary: #22d3ee;
+  --sidebar-primary: var(--token-brand-accent);
   --sidebar-primary-foreground: #041018;
   --sidebar-accent: #14243d;
   --sidebar-accent-foreground: #e8eef8;
-  --sidebar-border: #1f3350;
-  --sidebar-ring: #22d3ee;
+  --sidebar-border: var(--token-border-default);
+  --sidebar-ring: var(--token-brand-accent);
 }
 
 * {
@@ -1084,6 +1126,25 @@ p {
 
   .post-hero-image {
     height: 220px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: auto;
+    width: 256px;
+    height: 100%;
+    z-index: 50;
+    border-right: 0;
+    border-bottom: 0;
   }
 }
 

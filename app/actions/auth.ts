@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { auditLog } from "@/lib/audit";
 import { verifyPassword } from "@/lib/password";
 import { createSession, destroySession } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
@@ -27,10 +28,29 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   }
 
   await createSession({ id: admin.id, email: admin.email });
+
+  await auditLog({
+    action: "LOGIN",
+    entity: "Admin",
+    entityId: admin.id,
+    actorId: admin.id,
+    metadata: { email: admin.email },
+  });
+
   redirect("/admin");
 }
 
 export async function logoutAction(): Promise<void> {
+  const session = await requireAdmin();
   await destroySession();
+
+  await auditLog({
+    action: "LOGOUT",
+    entity: "Admin",
+    entityId: session.id,
+    actorId: session.id,
+    metadata: { email: session.email },
+  });
+
   redirect("/admin/login");
 }
