@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "Cybersecurity research, web application and network penetration testing, vulnerability assessment, and custom security tool development.",
 };
 
+import { ServiceWorkerRegistrar } from "@/components/sw-registrar";
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={cn("font-sans", geist.variable)}>
@@ -23,7 +25,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#22d3ee" />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <ServiceWorkerRegistrar />
+      </body>
     </html>
   );
 }

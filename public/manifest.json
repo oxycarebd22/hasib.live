@@ -1,21 +1,16 @@
 {
   "name": "hasib.live",
   "short_name": "hasib.live",
-  "description": "Cybersecurity research, web application and network penetration testing, vulnerability assessment, and custom security tooling.",
+  "description": "Security research & engineering portfolio",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080f1a",
-  "theme_color": "#22d3ee",
+  "background_color": "#080D19",
+  "theme_color": "#22D3EE",
   "icons": [
     {
-      "src": "/resources/profile.jpeg",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "/resources/profile.jpeg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
     }
   ]
 }

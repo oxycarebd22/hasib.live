@@ -23,17 +23,32 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     where: { email: parsed.data.email },
   });
 
-  if (!admin || !(await verifyPassword(parsed.data.password, admin.passwordHash))) {
+  if (!admin) {
     return { error: "Invalid email or password." };
+  }
+
+  if (admin.lockedUntil && admin.lockedUntil > new Date()) {
+    const minutes = Math.ceil((admin.lockedUntil.getTime() - Date.now()) / 60000);
+    return { error: `Account locked. Try again in ${minutes} minute(s).` };
   }
 
   if (!admin.isActive) {
     return { error: "Account is deactivated. Contact an administrator." };
   }
 
+  if (!(await verifyPassword(parsed.data.password, admin.passwordHash))) {
+    const attempts = admin.failedAttempts + 1;
+    const lockout = attempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null;
+    await prisma.admin.update({
+      where: { id: admin.id },
+      data: { failedAttempts: attempts, lockedUntil: lockout },
+    });
+    return { error: "Invalid email or password." };
+  }
+
   await prisma.admin.update({
     where: { id: admin.id },
-    data: { lastLogin: new Date() },
+    data: { failedAttempts: 0, lockedUntil: null, lastLogin: new Date() },
   });
 
   await createSession({ id: admin.id, email: admin.email });

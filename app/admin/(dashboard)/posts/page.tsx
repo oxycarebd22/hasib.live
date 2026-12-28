@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { deletePostAction, togglePostAction } from "@/app/actions/posts";
+import { bulkDeletePostsAction, deletePostAction, togglePostAction } from "@/app/actions/posts";
 import { DeleteButton } from "@/components/delete-button";
 
 export const dynamic = "force-dynamic";
@@ -46,21 +46,33 @@ export default async function AdminPostsPage({
           <p>No posts yet. Create the first one.</p>
         </div>
       ) : (
-        <div className="card table-card">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Title</th>
-                <th>Status</th>
-                <th>Author</th>
-                <th>Updated</th>
-                <th aria-label="Actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {posts.map((post) => (
-                <tr key={post.id}>
-                  <td>
+        <form action={bulkDeletePostsAction}>
+          <div className="bulk-actions">
+            <button type="submit" className="btn btn-danger btn-small">
+              Delete selected
+            </button>
+          </div>
+          <div className="card table-card">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>
+                    <input type="checkbox" aria-label="Select all" />
+                  </th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Author</th>
+                  <th>Updated</th>
+                  <th aria-label="Actions" />
+                </tr>
+              </thead>
+              <tbody>
+                {posts.map((post) => (
+                  <tr key={post.id}>
+                    <td>
+                      <input type="checkbox" name="ids" value={post.id} />
+                    </td>
+                    <td>
                     <Link href={`/admin/posts/${post.id}/edit`}>{post.title}</Link>
                     <span className="table-sub">/{post.slug}</span>
                   </td>
@@ -88,6 +100,7 @@ export default async function AdminPostsPage({
             </tbody>
           </table>
         </div>
+        </form>
       )}
     </div>
   );

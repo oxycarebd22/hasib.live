@@ -137,6 +137,29 @@ export async function deletePostAction(formData: FormData): Promise<void> {
   redirect("/admin/posts?deleted=1");
 }
 
+export async function bulkDeletePostsAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+
+  const ids = formData.getAll("ids").map(String).filter(Boolean);
+
+  if (ids.length === 0) {
+    redirect("/admin/posts");
+  }
+
+  await prisma.post.deleteMany({ where: { id: { in: ids } } });
+
+  await auditLog({
+    action: "DELETE",
+    entity: "Post",
+    metadata: { bulk: true, count: ids.length },
+  });
+
+  revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/admin/posts");
+  redirect("/admin/posts?deleted=1");
+}
+
 export async function togglePostAction(formData: FormData): Promise<void> {
   const admin = await requireAdmin();
 

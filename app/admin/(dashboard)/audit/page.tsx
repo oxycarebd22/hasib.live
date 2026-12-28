@@ -26,6 +26,9 @@ export default async function AuditPage() {
           <h1>Activity</h1>
           <p className="muted">Record of who created, updated, or deleted content and when.</p>
         </div>
+        <a href="/api/audit/export" className="btn btn-ghost">
+          Export CSV
+        </a>
       </div>
 
       <section className="card table-card">

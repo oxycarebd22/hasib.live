@@ -16,6 +16,8 @@ model Admin {
   role         Role?     @relation(fields: [roleId], references: [id])
   lastLogin    DateTime?
   isActive     Boolean   @default(true)
+  failedAttempts Int     @default(0)
+  lockedUntil  DateTime?
   createdAt    DateTime  @default(now())
   posts        Post[]
   projects     Project[]
