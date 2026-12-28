@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { AdminFlowDiagram } from "@/components/admin-flow-diagram";
+import { AdminTrafficChart } from "@/components/admin-traffic-chart";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ export default async function AdminDashboardPage() {
         <div>
           <p className="eyebrow">Dashboard</p>
           <h1>Overview</h1>
-          <p className="muted">Monitor content and messages across the site.</p>
+          <p className="muted">Monitor content, messages, and site traffic across the site.</p>
         </div>
         <div className="header-actions">
           <Link href="/admin/posts/new" className="btn btn-primary">
@@ -50,6 +52,10 @@ export default async function AdminDashboardPage() {
           <p>Contact messages</p>
         </div>
       </div>
+
+      <AdminFlowDiagram />
+
+      <AdminTrafficChart />
 
       <div className="grid two admin-lists">
         <section className="card">
