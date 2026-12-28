@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -11,6 +11,7 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/audit", label: "Audit Log" },
+  { href: "/admin/settings", label: "Settings" },
   { href: "/admin/posts", label: "Posts" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/messages", label: "Messages" },
@@ -18,6 +19,14 @@ const links = [
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => setLogoUrl(data.logoUrl ?? null))
+      .catch(() => {});
+  }, []);
 
   return (
     <div className="admin-shell relative">
@@ -32,7 +41,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       >
         <div className="flex items-center justify-between p-4 border-b border-border">
           <Link href="/admin" className="brand brand-small">
-            <span className="brand-mark">A</span>
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" className="brand-logo" />
+            ) : (
+              <span className="brand-mark">A</span>
+            )}
             <span>Admin</span>
           </Link>
           <button

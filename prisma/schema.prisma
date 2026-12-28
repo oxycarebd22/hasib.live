@@ -93,3 +93,10 @@ model AuditLog {
   @@index([action, entity, createdAt])
   @@index([actorId, createdAt])
 }
+
+model SiteSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

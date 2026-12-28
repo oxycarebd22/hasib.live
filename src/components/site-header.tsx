@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getSetting } from "@/lib/settings";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
@@ -9,12 +10,21 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const [logoUrl, faviconUrl] = await Promise.all([
+    getSetting("logoUrl"),
+    getSetting("faviconUrl"),
+  ]);
+
   return (
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand">
-          <span className="brand-mark">HI</span>
+          {logoUrl ? (
+            <img src={logoUrl} alt="Logo" className="brand-logo" />
+          ) : (
+            <span className="brand-mark">HI</span>
+          )}
           <span>
             hasib.live
             <small>Security research &amp; engineering</small>

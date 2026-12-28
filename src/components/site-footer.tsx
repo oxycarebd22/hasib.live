@@ -1,11 +1,18 @@
 import Link from "next/link";
+import { getSetting } from "@/lib/settings";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const [logoUrl] = await Promise.all([getSetting("logoUrl")]);
+
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
         <div>
-          <strong>hasib.live</strong>
+          {logoUrl ? (
+            <img src={logoUrl} alt="Logo" className="footer-logo" />
+          ) : (
+            <strong>hasib.live</strong>
+          )}
           <p>
             Cybersecurity research, web application and network security assessment, and custom
             security tooling.
