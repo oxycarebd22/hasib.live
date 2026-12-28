@@ -48,7 +48,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               })}
             </time>
             <span>·</span>
-            <Link href={`/author/${post.author.email}`}>{post.author.email.split("@")[0]}</Link>
+            <Link href={`/author/${post.author.email.split("@")[0]}`}>{post.author.email.split("@")[0]}</Link>
           </div>
           <h1>{post.title}</h1>
           <p className="lead">{post.excerpt}</p>

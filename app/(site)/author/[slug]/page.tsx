@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 export default async function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const admin = await prisma.admin.findUnique({
-    where: { email: slug },
+  const admin = await prisma.admin.findFirst({
+    where: { email: { startsWith: `${slug}@` } },
     select: { id: true, email: true, role: { select: { name: true } } },
   });
 
