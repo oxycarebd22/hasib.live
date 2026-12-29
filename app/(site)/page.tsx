@@ -2,6 +2,28 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { PostCard } from "@/components/post-card";
 import { ProjectCard } from "@/components/project-card";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "hasib.live — Cybersecurity Research & Engineering",
+  description:
+    "Cybersecurity research, web application and network penetration testing, vulnerability assessment, and custom security tool development.",
+  alternates: { canonical: "https://hasib.live" },
+  openGraph: {
+    title: "hasib.live — Cybersecurity Research & Engineering",
+    description:
+      "Cybersecurity research, web application and network penetration testing, vulnerability assessment, and custom security tool development.",
+    type: "website",
+    url: "https://hasib.live",
+    images: [{ url: "https://hasib.live/og-image.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "hasib.live — Cybersecurity Research & Engineering",
+    description:
+      "Cybersecurity research, web application and network penetration testing, vulnerability assessment, and custom security tool development.",
+  },
+};
 
 export const dynamic = "force-dynamic";
 

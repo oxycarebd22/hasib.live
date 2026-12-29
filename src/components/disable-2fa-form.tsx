@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { disable2FAAction } from "@/app/admin/security/actions";
+import { ServerToast } from "@/components/server-toast";
 import type { FormState } from "@/lib/form-state";
 
 const initialState: FormState = {};
@@ -14,6 +15,7 @@ export function Disable2FAForm() {
 
   return (
     <form action={formAction} className="form">
+      <ServerToast state={state} />
       {state.error ? <div className="alert alert-error">{state.error}</div> : null}
       {state.success ? <div className="alert alert-success">{state.success}</div> : null}
 

@@ -25,7 +25,7 @@ export function useToast() {
   const context = React.useContext(ToastContext)
   if (!context) {
     console.warn("useToast must be used within a ToastProvider")
-    return { toast: () => {} }
+    return { toast: () => {}, addToast: () => {}, removeToast: () => {} }
   }
   return context
 }

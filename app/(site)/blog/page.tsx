@@ -1,5 +1,20 @@
 import { prisma } from "@/lib/prisma";
 import { PostCard } from "@/components/post-card";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Blog — hasib.live",
+  description:
+    "Write-ups, findings, and technical notes on cybersecurity, penetration testing, and security tool development.",
+  alternates: { canonical: "https://hasib.live/blog" },
+  openGraph: {
+    title: "Blog — hasib.live",
+    description:
+      "Write-ups, findings, and technical notes on cybersecurity, penetration testing, and security tool development.",
+    type: "website",
+    url: "https://hasib.live/blog",
+  },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,12 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Post } from "@prisma/client";
+import { ReadingTime } from "@/components/reading-time";
 
 export function PostCard({
   post,
   featured = false,
 }: {
-  post: Pick<Post, "slug" | "title" | "excerpt" | "createdAt" | "tags" | "coverImage">;
+  post: Pick<Post, "slug" | "title" | "excerpt" | "content" | "createdAt" | "tags" | "coverImage">;
   featured?: boolean;
 }) {
   return (
@@ -33,6 +34,7 @@ export function PostCard({
               day: "numeric",
             })}
           </time>
+          <ReadingTime content={post.content} className="reading-time" />
           {post.tags.slice(0, 3).map((tag) => (
             <span key={tag} className="pill">
               {tag}

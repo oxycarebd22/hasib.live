@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { markdownToHtml } from "@/lib/markdown";
 import { ReadingTime } from "@/components/reading-time";
@@ -9,6 +10,43 @@ import { ShareButtons } from "@/components/share-buttons";
 import { CodeBlockEnhancer } from "@/components/code-block-enhancer";
 
 export const dynamic = "force-dynamic";
+
+export async function metadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await prisma.post.findUnique({
+    where: { slug },
+    select: { title: true, excerpt: true, createdAt: true, tags: true, author: { select: { email: true } } },
+  });
+
+  if (!post) {
+    return { title: "Post not found" };
+  }
+
+  const url = `https://hasib.live/blog/${slug}`;
+  const authorName = post.author.email.split("@")[0];
+
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      url,
+      type: "article",
+      publishedTime: post.createdAt.toISOString(),
+      authors: [authorName],
+      tags: post.tags,
+      images: [{ url: "https://hasib.live/og-image.png", width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt,
+      creator: authorName,
+    },
+  };
+}
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -22,6 +60,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   }
 
   const html = await markdownToHtml(post.content);
+  const url = `https://hasib.live/blog/${slug}`;
+  const authorName = post.author.email.split("@")[0];
 
   // Find related posts by shared tags
   const relatedPosts = await prisma.post.findMany({
@@ -95,6 +135,33 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
           <div className="post-content content" dangerouslySetInnerHTML={{ __html: html }} />
         <CodeBlockEnhancer />
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              "@id": url,
+              url,
+              headline: post.title,
+              description: post.excerpt,
+              datePublished: post.createdAt.toISOString(),
+              dateModified: post.createdAt.toISOString(),
+              author: {
+                "@type": "Person",
+                name: authorName,
+              },
+              publisher: {
+                "@type": "Organization",
+                name: "hasib.live",
+                url: "https://hasib.live",
+              },
+              keywords: post.tags.join(", "),
+              inLanguage: "en-US",
+            }),
+          }}
+        />
 
           {relatedPosts.length > 0 && (
             <section style={{ marginTop: "3rem" }}>

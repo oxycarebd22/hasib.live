@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateSettingsAction } from "@/app/admin/(dashboard)/settings/actions";
+import { ServerToast } from "@/components/server-toast";
 import type { FormState } from "@/lib/form-state";
 
 const initialState: FormState = {};
@@ -11,6 +12,7 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
 
   return (
     <form action={formAction} className="form">
+      <ServerToast state={state} />
       {state.error ? <div className="alert alert-error">{state.error}</div> : null}
 
       <div className="grid two">
