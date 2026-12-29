@@ -11,6 +11,7 @@ type SettingKey =
   | "twitterCard"
   | "maintenanceMode"
   | "rssFeed"
+  | "adminAllowedIPs";
 
 export async function getSetting(key: SettingKey): Promise<string | null> {
   const row = await prisma.siteSetting.findUnique({ where: { key } });

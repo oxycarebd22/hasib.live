@@ -19,6 +19,7 @@ const settingsSchema = z.object({
   twitterCard: z.enum(["summary", "summary_large_image"]).default("summary_large_image"),
   maintenanceMode: z.preprocess((v) => v === "on", z.boolean().default(false)),
   rssFeed: z.preprocess((v) => v === "on", z.boolean().default(false)),
+  adminAllowedIPs: z.string().max(500).default(""),
 });
 
 export async function updateSettingsAction(
@@ -40,6 +41,7 @@ export async function updateSettingsAction(
     twitterCard: String(raw.twitterCard ?? "summary_large_image"),
     maintenanceMode: raw.maintenanceMode === "on",
     rssFeed: raw.rssFeed === "on",
+    adminAllowedIPs: String(raw.adminAllowedIPs ?? ""),
   });
 
   if (!parsed.success) {
@@ -57,6 +59,7 @@ export async function updateSettingsAction(
     setSetting("twitterCard", parsed.data.twitterCard),
     setSetting("maintenanceMode", String(parsed.data.maintenanceMode)),
     setSetting("rssFeed", String(parsed.data.rssFeed)),
+    setSetting("adminAllowedIPs", parsed.data.adminAllowedIPs),
   ]);
 
   revalidatePath("/");

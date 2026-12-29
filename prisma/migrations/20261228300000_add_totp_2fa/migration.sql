@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Admin" ADD COLUMN "totpSecret" TEXT,
+ADD COLUMN "totpEnabled" BOOLEAN NOT NULL DEFAULT false;

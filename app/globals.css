@@ -1481,3 +1481,72 @@ html[data-theme="light"] {
     border-bottom: 1px solid var(--border);
   }
 }
+
+/* Responsive admin tables */
+@media (max-width: 720px) {
+  .table-card {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .data-table {
+    min-width: 600px;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+  }
+  .admin-content {
+    padding: 1rem;
+  }
+  .admin-content .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .admin-content .header-actions {
+    width: 100%;
+  }
+  .admin-content .header-actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+  .grid.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Touch-friendly targets */
+@media (max-width: 720px) {
+  .btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .btn-small {
+    min-height: 36px;
+  }
+  .input {
+    min-height: 44px;
+  }
+  input[type="checkbox"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+
+/* Collapsible sidebar on desktop */
+@media (min-width: 1024px) {
+  .admin-shell {
+    grid-template-columns: auto 1fr;
+  }
+  .admin-sidebar.collapsed {
+    width: 72px;
+  }
+}
+
+/* Mobile drawer animation */
+@media (max-width: 1023px) {
+  .admin-sidebar {
+    transition: transform 0.3s ease-in-out;
+  }
+}

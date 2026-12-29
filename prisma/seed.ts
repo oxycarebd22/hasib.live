@@ -122,7 +122,31 @@ async function main() {
     });
   }
 
-  console.log(`Seeded admin ${email} and ${projects.length} projects.`);
+  await prisma.notification.createMany({
+    data: [
+      {
+        title: "Welcome to hasib.live",
+        body: "Your admin account is ready. Start by creating your first post or project.",
+        userId: admin.id,
+        read: false,
+      },
+      {
+        title: "New contact message",
+        body: "A visitor has submitted a message through the contact form. Check your inbox.",
+        userId: admin.id,
+        read: false,
+      },
+      {
+        title: "Scheduled maintenance",
+        body: "The database will be undergoing maintenance on Sunday at 02:00 UTC.",
+        userId: admin.id,
+        read: true,
+      },
+    ],
+    skipDuplicates: true,
+  });
+
+  console.log(`Seeded admin ${email}, ${projects.length} projects, and notifications.`);
 }
 
 main()

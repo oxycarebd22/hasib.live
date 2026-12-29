@@ -45,6 +45,22 @@ export function LoginForm() {
         ) : null}
       </div>
 
+      <div className="field">
+        <label htmlFor="totpCode">Two-factor code (if enabled)</label>
+        <input
+          id="totpCode"
+          name="totpCode"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          maxLength={6}
+          placeholder="000000"
+          className="input"
+          style={{ fontFamily: "monospace", letterSpacing: "0.25em" }}
+        />
+        <span className="hint">Enter your 6-digit authenticator code if 2FA is enabled.</span>
+      </div>
+
       <button type="submit" className="btn btn-primary btn-full" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>

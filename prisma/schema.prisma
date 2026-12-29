@@ -18,6 +18,8 @@ model Admin {
   isActive     Boolean   @default(true)
   failedAttempts Int     @default(0)
   lockedUntil  DateTime?
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
   createdAt    DateTime  @default(now())
   posts        Post[]
   projects     Project[]
@@ -152,4 +154,16 @@ model SiteSetting {
   key       String   @unique
   value     String
   updatedAt DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([read, createdAt])
 }

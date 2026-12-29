@@ -132,6 +132,24 @@ export function SettingsForm({ settings }: { settings: Record<string, string> })
         <span className="hint">When enabled, the /rss.xml feed is active.</span>
       </div>
 
+      <div className="field">
+        <label htmlFor="adminAllowedIPs">Admin IP allowlist</label>
+        <textarea
+          id="adminAllowedIPs"
+          name="adminAllowedIPs"
+          defaultValue={settings.adminAllowedIPs ?? ""}
+          maxLength={500}
+          rows={3}
+          className="input textarea"
+          placeholder="192.168.1.1, 10.0.0.5"
+        />
+        <span className="hint">
+          Comma-separated list of IP addresses allowed to access the admin panel.
+          Leave empty to allow all IPs. Your current IP will be shown in the
+          settings page.
+        </span>
+      </div>
+
       <div className="form-actions">
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? "Saving…" : "Save settings"}

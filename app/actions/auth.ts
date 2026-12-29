@@ -7,6 +7,7 @@ import { auditLog } from "@/lib/audit";
 import { verifyPassword } from "@/lib/password";
 import { createSession, destroySession } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
+import { verifyTOTP } from "@/lib/totp";
 import type { FormState } from "@/lib/form-state";
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -46,6 +47,17 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { error: "Invalid email or password." };
   }
 
+  // 2FA verification
+  if (admin.totpEnabled && admin.totpSecret) {
+    const totpCode = String(formData.get("totpCode") ?? "").replace(/\s/g, "");
+    if (!totpCode) {
+      return { error: "Two-factor authentication is enabled. Enter your 6-digit code." };
+    }
+    if (!verifyTOTP(admin.totpSecret, totpCode)) {
+      return { error: "Invalid two-factor authentication code." };
+    }
+  }
+
   await prisma.admin.update({
     where: { id: admin.id },
     data: { failedAttempts: 0, lockedUntil: null, lastLogin: new Date() },
@@ -58,7 +70,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     entity: "Admin",
     entityId: admin.id,
     actorId: admin.id,
-    metadata: { email: admin.email },
+    metadata: { email: admin.email, totpUsed: admin.totpEnabled },
   });
 
   redirect("/admin");
