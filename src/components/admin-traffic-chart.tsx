@@ -1,12 +1,19 @@
+"use client"
+
 import { cn } from "@/lib/utils"
 
-interface TrafficPoint {
+export interface TrafficPoint {
   day: string
   views: number
   visitors: number
 }
 
-const mockTraffic: TrafficPoint[] = [
+interface AdminTrafficChartProps {
+  points?: TrafficPoint[]
+  range?: string
+}
+
+const defaultTraffic: TrafficPoint[] = [
   { day: "Mon", views: 124, visitors: 89 },
   { day: "Tue", views: 187, visitors: 132 },
   { day: "Wed", views: 231, visitors: 167 },
@@ -16,26 +23,29 @@ const mockTraffic: TrafficPoint[] = [
   { day: "Sun", views: 112, visitors: 79 },
 ]
 
-const maxViews = Math.max(...mockTraffic.map((d) => d.views))
-const maxVisitors = Math.max(...mockTraffic.map((d) => d.visitors))
+export function AdminTrafficChart({ points, range }: AdminTrafficChartProps) {
+  const traffic = points ?? defaultTraffic
 
-export function AdminTrafficChart() {
-  const totalViews = mockTraffic.reduce((sum, d) => sum + d.views, 0)
-  const totalVisitors = mockTraffic.reduce((sum, d) => sum + d.visitors, 0)
-  const topDay = mockTraffic.reduce((a, b) => (b.views > a.views ? b : a))
+  const totalViews = traffic.reduce((sum, d) => sum + d.views, 0)
+  const totalVisitors = traffic.reduce((sum, d) => sum + d.visitors, 0)
+  const topDay = traffic.reduce((a, b) => (b.views > a.views ? b : a))
+  const maxViews = Math.max(...traffic.map((d) => d.views), 1)
+  const maxVisitors = Math.max(...traffic.map((d) => d.visitors), 1)
 
   return (
-    <section className="card">
+    <section className="card flex flex-col h-full">
       <div className="section-header small">
         <div>
           <h2>Traffic Monitor</h2>
-          <p className="muted">Page views and unique visitors over the last 7 days.</p>
+          <p className="muted">
+            Page views and unique visitors{range ? ` ({range})` : " over the last 7 days"}.
+          </p>
         </div>
       </div>
-      <div className="grid two traffic-grid">
+      <div className="grid two traffic-grid flex-1 min-h-0">
         <div className="card stat-card traffic-stat">
           <span className="stat-value">{totalViews}</span>
-          <p>Total views (7 days)</p>
+          <p>Total views</p>
         </div>
         <div className="card stat-card traffic-stat">
           <span className="stat-value">{totalVisitors}</span>
@@ -50,7 +60,7 @@ export function AdminTrafficChart() {
           <p>Avg views per day</p>
         </div>
       </div>
-      <div className="chart-card">
+      <div className="chart-card flex-1 min-h-0">
         <svg
           width="100%"
           height="220"
@@ -65,7 +75,7 @@ export function AdminTrafficChart() {
             </linearGradient>
           </defs>
           <polyline
-            points={mockTraffic
+            points={traffic
               .map((d, i) => {
                 const x = 60 + (i * 380) / 6
                 const y = 180 - (d.views / maxViews) * 120
@@ -78,7 +88,7 @@ export function AdminTrafficChart() {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {mockTraffic.map((d, i) => {
+          {traffic.map((d, i) => {
             const x = 60 + (i * 380) / 6
             const y = 180 - (d.views / maxViews) * 120
             return (
@@ -86,7 +96,7 @@ export function AdminTrafficChart() {
             )
           })}
           <polyline
-            points={mockTraffic
+            points={traffic
               .map((d, i) => {
                 const x = 60 + (i * 380) / 6
                 const y = 180 - (d.visitors / maxVisitors) * 120
@@ -104,7 +114,7 @@ export function AdminTrafficChart() {
           <text x="20" y="120" textAnchor="middle" fill="#94a3b8" fontSize="11" fontFamily="system-ui, sans-serif" transform="rotate(-90 20,120)">
             Views / Visitors
           </text>
-          {mockTraffic.map((d, i) => {
+          {traffic.map((d, i) => {
             const x = 60 + (i * 380) / 6
             return (
               <g key={d.day}>

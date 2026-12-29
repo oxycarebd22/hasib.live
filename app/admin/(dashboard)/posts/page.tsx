@@ -1,27 +1,81 @@
-import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { bulkDeletePostsAction, deletePostAction, togglePostAction } from "@/app/actions/posts";
-import { DeleteButton } from "@/components/delete-button";
+import Link from "next/link"
+import { prisma } from "@/lib/prisma"
+import { deletePostAction, togglePostAction } from "@/app/actions/posts"
+import { DataTable } from "@/components/ui/data-table"
+import { DeleteButton } from "@/components/delete-button"
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-dynamic"
 
 type SearchParams = {
-  created?: string;
-  updated?: string;
-  deleted?: string;
-  missing?: string;
-};
+  created?: string
+  updated?: string
+  deleted?: string
+  missing?: string
+}
+
+interface PostRow {
+  id: string
+  title: string
+  slug: string
+  published: boolean
+  author: { email: string }
+  updatedAt: Date
+}
 
 export default async function AdminPostsPage({
   searchParams,
 }: {
-  searchParams: Promise<SearchParams>;
+  searchParams: Promise<SearchParams>
 }) {
-  const { created, updated, deleted, missing } = await searchParams;
+  const { created, updated, deleted, missing } = await searchParams
   const posts = await prisma.post.findMany({
     orderBy: { createdAt: "desc" },
     include: { author: true },
-  });
+  })
+
+  const columns = [
+    { key: "title", label: "Title", sortable: true },
+    {
+      key: "published",
+      label: "Status",
+      sortable: true,
+      render: (value) => (
+        <span className={`pill ${(value as boolean) ? "pill-success" : ""}`}>
+          {(value as boolean) ? "Published" : "Draft"}
+        </span>
+      ),
+    },
+    { key: "author", label: "Author", render: (v) => (v as { email: string }).email },
+    {
+      key: "updatedAt",
+      label: "Updated",
+      render: (v) => new Date(v as string).toLocaleDateString(),
+    },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (_value, row) => {
+        const post = row as unknown as PostRow
+        return (
+          <div className="table-actions">
+            <Link
+              href={`/admin/posts/${post.id}/edit`}
+              className="btn btn-ghost btn-small"
+            >
+              Edit
+            </Link>
+            <form action={togglePostAction}>
+              <input type="hidden" name="id" value={post.id} />
+              <button type="submit" className="btn btn-ghost btn-small">
+                {post.published ? "Unpublish" : "Publish"}
+              </button>
+            </form>
+            <DeleteButton action={deletePostAction} id={post.id} label="Delete" />
+          </div>
+        )
+      },
+    },
+  ]
 
   return (
     <div className="admin-page">
@@ -36,72 +90,19 @@ export default async function AdminPostsPage({
         </Link>
       </div>
 
-      {created ? <div className="alert alert-success">Post created.</div> : null}
-      {updated ? <div className="alert alert-success">Post updated.</div> : null}
-      {deleted ? <div className="alert alert-success">Post deleted.</div> : null}
-      {missing ? <div className="alert alert-error">The post could not be found.</div> : null}
+      {created ? <div className="alert alert-success mb-4">Post created.</div> : null}
+      {updated ? <div className="alert alert-success mb-4">Post updated.</div> : null}
+      {deleted ? <div className="alert alert-success mb-4">Post deleted.</div> : null}
+      {missing ? <div className="alert alert-error mb-4">The post could not be found.</div> : null}
 
-      {posts.length === 0 ? (
-        <div className="card empty">
-          <p>No posts yet. Create the first one.</p>
-        </div>
-      ) : (
-        <form action={bulkDeletePostsAction}>
-          <div className="bulk-actions">
-            <button type="submit" className="btn btn-danger btn-small">
-              Delete selected
-            </button>
-          </div>
-          <div className="card table-card">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>
-                    <input type="checkbox" aria-label="Select all" />
-                  </th>
-                  <th>Title</th>
-                  <th>Status</th>
-                  <th>Author</th>
-                  <th>Updated</th>
-                  <th aria-label="Actions" />
-                </tr>
-              </thead>
-              <tbody>
-                {posts.map((post) => (
-                  <tr key={post.id}>
-                    <td>
-                      <input type="checkbox" name="ids" value={post.id} />
-                    </td>
-                    <td>
-                    <Link href={`/admin/posts/${post.id}/edit`}>{post.title}</Link>
-                    <span className="table-sub">/{post.slug}</span>
-                  </td>
-                  <td>
-                    <span className={post.published ? "pill pill-success" : "pill"}>
-                      {post.published ? "Published" : "Draft"}
-                    </span>
-                  </td>
-                  <td>{post.author.email}</td>
-                  <td>{post.updatedAt.toLocaleDateString()}</td>
-                  <td className="table-actions">
-                    <Link className="btn btn-ghost btn-small" href={`/admin/posts/${post.id}/edit`}>
-                      Edit
-                    </Link>
-                    <form action={togglePostAction}>
-                      <input type="hidden" name="id" value={post.id} />
-                      <button type="submit" className="btn btn-ghost btn-small">
-                        {post.published ? "Unpublish" : "Publish"}
-                      </button>
-                    </form>
-                    <DeleteButton action={deletePostAction} id={post.id} label="Delete" />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        </form>
-      )}
+      <div className="card table-card">
+        <DataTable
+          columns={columns}
+          data={posts as unknown as PostRow[]}
+          getRowId={(row) => row.id}
+          emptyMessage="No posts yet. Create the first one."
+        />
+      </div>
     </div>
-  );
+  )
 }

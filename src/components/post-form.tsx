@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { ImageUploadZone } from "@/components/image-upload-zone";
 import { ServerToast } from "@/components/server-toast";
 import type { FormState } from "@/lib/form-state";
 
@@ -27,10 +28,74 @@ export function PostForm({
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [content, setContent] = useState(initial?.content ?? "");
+  const [coverImage, setCoverImage] = useState(initial?.coverImage ?? "");
+  const draftKey = `post-draft-${initial?.id ?? "new"}`;
+  const [draftRestore, setDraftRestore] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved && saved !== initial?.content) {
+        setDraftRestore(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [draftKey, initial?.content]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(draftKey, content);
+    } catch {
+      // ignore storage errors
+    }
+  }, [content, draftKey]);
+
+  useEffect(() => {
+    if (state.success) {
+      try {
+        localStorage.removeItem(draftKey)
+      } catch {
+        // ignore
+      }
+      setDraftRestore(null)
+    }
+  }, [state.success, draftKey])
 
   return (
     <form action={formAction} className="form">
       <ServerToast state={state} />
+      {draftRestore && (
+        <div className="alert alert-success flex items-center justify-between gap-2">
+          <span>A draft was saved. Restore it?</span>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => {
+                setContent(draftRestore)
+                setDraftRestore(null)
+              }}
+            >
+              Restore
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-small"
+              onClick={() => {
+                try {
+                  localStorage.removeItem(draftKey)
+                } catch {
+                  // ignore
+                }
+                setDraftRestore(null)
+              }}
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
       {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
 
       {state.error ? <div className="alert alert-error">{state.error}</div> : null}
@@ -75,15 +140,10 @@ export function PostForm({
       </div>
 
       <div className="field">
-        <label htmlFor="coverImage">Cover image URL</label>
-        <input
-          id="coverImage"
-          name="coverImage"
-          defaultValue={initial?.coverImage ?? ""}
-          placeholder="/uploads/image.jpg or https://..."
-          className="input"
-        />
-        <span className="hint">Upload via the media library and paste the URL here.</span>
+        <label>Cover image</label>
+        <ImageUploadZone value={coverImage} onChange={setCoverImage} />
+        <input type="hidden" name="coverImage" value={coverImage} />
+        <span className="hint">Upload via drag &amp; drop or paste a URL in the media library.</span>
       </div>
 
       <div className="field">
@@ -136,7 +196,7 @@ export function PostForm({
         </div>
       </div>
 
-      <div className="form-actions">
+      <div className="form-actions sticky bottom-4 z-10 bg-background/80 backdrop-blur p-2 rounded-lg border border-border">
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? "Saving…" : initial ? "Update post" : "Create post"}
         </button>
