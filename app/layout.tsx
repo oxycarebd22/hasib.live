@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 };
 
 import { ServiceWorkerRegistrar } from "@/components/sw-registrar";
+import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -24,10 +25,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="icon" href="/favicon.svg" sizes="any" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#22d3ee" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="hasib.live" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
       </head>
       <body>
         {children}
         <ServiceWorkerRegistrar />
+        <PWAInstallPrompt />
       </body>
     </html>
   );

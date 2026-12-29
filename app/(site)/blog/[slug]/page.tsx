@@ -19,6 +19,18 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const html = await markdownToHtml(post.content);
 
+  // Find related posts by shared tags
+  const relatedPosts = await prisma.post.findMany({
+    where: {
+      published: true,
+      id: { not: post.id },
+      tags: { hasSome: post.tags },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+    select: { slug: true, title: true, excerpt: true, createdAt: true, tags: true },
+  });
+
   const [prevPost, nextPost] = await Promise.all([
     prisma.post.findFirst({
       where: { published: true, createdAt: { lt: post.createdAt } },
@@ -75,6 +87,45 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         ) : null}
 
         <div className="post-content content" dangerouslySetInnerHTML={{ __html: html }} />
+
+        {relatedPosts.length > 0 && (
+          <section style={{ marginTop: "3rem" }}>
+            <div className="section-header small">
+              <div>
+                <h2>Related posts</h2>
+              </div>
+            </div>
+            <div className="grid three">
+              {relatedPosts.map((rp) => (
+                <article key={rp.slug} className="card post-card">
+                  <div className="post-card-body">
+                    <div className="meta-row">
+                      <time dateTime={rp.createdAt.toISOString()}>
+                        {rp.createdAt.toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                        })}
+                      </time>
+                      {rp.tags.slice(0, 2).map((tag) => (
+                        <span key={tag} className="pill">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <h3>
+                      <Link href={`/blog/${rp.slug}`}>{rp.title}</Link>
+                    </h3>
+                    <p>{rp.excerpt}</p>
+                    <Link className="text-link" href={`/blog/${rp.slug}`}>
+                      Read post
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="post-nav">
           {prevPost ? (

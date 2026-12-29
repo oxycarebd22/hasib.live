@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { auditLog } from "@/lib/audit";
@@ -58,12 +59,19 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     }
   }
 
+  const headerStore = await headers();
+  const userAgent = headerStore.get("user-agent");
+  const ip =
+    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    headerStore.get("x-real-ip") ??
+    null;
+
   await prisma.admin.update({
     where: { id: admin.id },
     data: { failedAttempts: 0, lockedUntil: null, lastLogin: new Date() },
   });
 
-  await createSession({ id: admin.id, email: admin.email });
+  await createSession({ id: admin.id, email: admin.email }, { userAgent, ip });
 
   await auditLog({
     action: "LOGIN",

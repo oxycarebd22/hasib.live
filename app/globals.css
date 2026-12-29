@@ -1550,3 +1550,198 @@ html[data-theme="light"] {
     transition: transform 0.3s ease-in-out;
   }
 }
+
+/* Loading skeleton animation */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ===== Phase 1: Visual Polish & Animations ===== */
+
+/* Page entrance animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Apply entrance animations to main content */
+.site-main > * {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+/* Staggered card entrance */
+.grid > .card {
+  animation: fadeInUp 0.4s ease-out backwards;
+}
+
+.grid > .card:nth-child(1) { animation-delay: 0.05s; }
+.grid > .card:nth-child(2) { animation-delay: 0.1s; }
+.grid > .card:nth-child(3) { animation-delay: 0.15s; }
+.grid > .card:nth-child(4) { animation-delay: 0.2s; }
+.grid > .card:nth-child(5) { animation-delay: 0.25s; }
+.grid > .card:nth-child(6) { animation-delay: 0.3s; }
+
+/* Enhanced card hover effects */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px color-mix(in srgb, var(--bg) 25%, transparent);
+  border-color: var(--border-strong);
+}
+
+.post-card:hover .post-cover,
+.project-card:hover .project-thumbnail {
+  transform: scale(1.05);
+  transition: transform 0.3s ease;
+}
+
+.post-cover,
+.project-thumbnail {
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+/* Gradient border on hover */
+.card:hover {
+  border-image: linear-gradient(135deg, var(--accent), var(--accent-2)) 1;
+}
+
+/* Hero panel glassmorphism */
+.hero-panel {
+  backdrop-filter: blur(12px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 80%, transparent), color-mix(in srgb, var(--bg-soft) 60%, transparent));
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* Smooth theme transition */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Button hover enhancements */
+.btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease, border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Navigation link hover */
+.nav a, .nav-vertical a {
+  transition: color 0.15s ease, background 0.15s ease;
+  position: relative;
+}
+
+.nav a::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+.nav a:hover::after {
+  width: 100%;
+}
+
+/* Pill hover */
+.pill {
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Section entrance */
+.section {
+  animation: fadeIn 0.6s ease-out;
+}
+
+/* Focus ring enhancement */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+  transition: outline-offset 0.1s ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Selection styling */
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--text);
+}

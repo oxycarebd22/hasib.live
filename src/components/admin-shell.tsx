@@ -25,6 +25,7 @@ const links = [
   { href: "/admin/newsletter", label: "Newsletter" },
   { href: "/admin/notifications", label: "Notifications" },
   { href: "/admin/security", label: "Security" },
+  { href: "/admin/sessions", label: "Sessions" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

@@ -23,6 +23,7 @@ model Admin {
   createdAt    DateTime  @default(now())
   posts        Post[]
   projects     Project[]
+  sessions     Session[]
 }
 
 model Role {
@@ -147,6 +148,20 @@ model AuditLog {
 
   @@index([action, entity, createdAt])
   @@index([actorId, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([expiresAt])
 }
 
 model SiteSetting {
