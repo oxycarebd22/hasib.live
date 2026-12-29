@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 import { ServiceWorkerRegistrar } from "@/components/sw-registrar";
 import { PWAInstallPrompt } from "@/components/pwa-install-prompt";
+import { Toaster } from "@/components/ui/toaster";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <ServiceWorkerRegistrar />
         <PWAInstallPrompt />
+        <Toaster />
       </body>
     </html>
   );

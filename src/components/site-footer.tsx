@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getSetting } from "@/lib/settings";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 
 export async function SiteFooter() {
   const [logoUrl] = await Promise.all([getSetting("logoUrl")]);
@@ -26,6 +27,9 @@ export async function SiteFooter() {
           <Link href="/contact">Contact</Link>
           <Link href="/admin">Admin</Link>
         </nav>
+        <div className="flex flex-col gap-3">
+          <NewsletterSignup />
+        </div>
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Hasib Islam. All rights reserved.</span>

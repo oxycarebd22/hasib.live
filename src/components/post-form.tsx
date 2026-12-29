@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { ServerToast } from "@/components/server-toast";
 import type { FormState } from "@/lib/form-state";
 
 export type PostInitial = {
@@ -29,6 +30,7 @@ export function PostForm({
 
   return (
     <form action={formAction} className="form">
+      <ServerToast state={state} />
       {initial ? <input type="hidden" name="id" value={initial.id} /> : null}
 
       {state.error ? <div className="alert alert-error">{state.error}</div> : null}
