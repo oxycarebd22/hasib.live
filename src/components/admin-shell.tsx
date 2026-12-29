@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { Menu, X, Bell, ChevronLeft, ChevronRight } from "lucide-react";
 import { logoutAction } from "@/app/actions/auth";
@@ -101,9 +102,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {/* Sidebar header */}
         <div className="flex items-center justify-between gap-2 p-4 border-b border-border">
           <Link href="/admin" className="brand brand-small flex-1 min-w-0">
-            {logoUrl ? (
-              <img src={logoUrl} alt="Logo" className="brand-logo" />
-            ) : (
+{logoUrl ? (
+  <Image src={logoUrl} alt="Logo" className="brand-logo" width={34} height={34} />
+) : (
               <span className="brand-mark">A</span>
             )}
             {!collapsed && (

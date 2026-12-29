@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Project } from "@prisma/client";
 
 export function ProjectCard({
@@ -8,7 +9,19 @@ export function ProjectCard({
 }) {
   return (
     <article className="card project-card">
-      <div className={project.image ? "project-thumbnail" : "project-thumbnail project-thumbnail-gradient"} />
+      <div className="project-thumbnail" style={{ position: "relative", height: "170px" }}>
+        {project.image ? (
+          <Image
+            src={project.image}
+            alt={project.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <div className="project-thumbnail-gradient" style={{ width: "100%", height: "100%" }} />
+        )}
+      </div>
       <div className="post-card-body">
         <div className="meta-row">
           {project.tags.slice(0, 3).map((tag) => (

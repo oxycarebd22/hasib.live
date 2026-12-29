@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import Image from "next/image";
 
 export const dynamic = "force-dynamic";
 
@@ -30,10 +31,15 @@ export default async function ProjectsPage() {
             {projects.map((project) => (
               <article key={project.id} className="card project-detail-card" id={project.slug}>
                 {project.image ? (
-                  <div
-                    className="project-image"
-                    style={{ backgroundImage: `url("${project.image}")` }}
-                  />
+                  <div className="project-image" style={{ position: "relative", height: "220px" }}>
+                    <Image
+                      src={project.image}
+                      alt={project.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </div>
                 ) : (
                   <div className="project-image project-image-gradient" />
                 )}

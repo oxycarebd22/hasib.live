@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { markdownToHtml } from "@/lib/markdown";
@@ -62,10 +63,15 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </header>
 
         {post.coverImage ? (
-          <div
-            className="post-hero-image"
-            style={{ backgroundImage: `url("${post.coverImage}")` }}
-          />
+          <div className="post-hero-image" style={{ position: "relative", height: "340px" }}>
+            <Image
+              src={post.coverImage}
+              alt={post.title}
+              fill
+              sizes="(max-width: 768px) 100vw, 840px"
+              style={{ objectFit: "cover", borderRadius: "var(--radius)" }}
+            />
+          </div>
         ) : null}
 
         <div className="post-content content" dangerouslySetInnerHTML={{ __html: html }} />

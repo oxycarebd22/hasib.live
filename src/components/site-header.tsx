@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getSetting } from "@/lib/settings";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MobileNav } from "@/components/mobile-nav";
@@ -21,9 +22,13 @@ export async function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand">
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo" className="brand-logo" />
-          ) : (
+import Image from "next/image";
+// ... (keep existing imports)
+
+// Replace the img tag:
+{logoUrl ? (
+  <Image src={logoUrl} alt="Logo" className="brand-logo" width={34} height={34} />
+) : (
             <span className="brand-mark">HI</span>
           )}
           <span>

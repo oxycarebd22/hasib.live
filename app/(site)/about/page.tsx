@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 const certificates = [
   { src: "/resources/certificates/advanced-cyber-security.jpg", title: "Advanced Cyber Security" },
@@ -23,12 +24,13 @@ export default function AboutPage() {
       <section className="section">
         <div className="container about-grid">
           <div className="about-profile">
-            <img
+            <Image
               className="profile-photo"
               src="/resources/profile.jpeg"
               alt="Hasib Islam"
               width={280}
               height={280}
+              priority
             />
             <h2>Hasib Islam</h2>
             <p className="muted">Cybersecurity researcher</p>
@@ -95,7 +97,7 @@ export default function AboutPage() {
           <div className="grid four">
             {certificates.map((certificate) => (
               <figure key={certificate.src} className="card certificate-card">
-                <img
+                <Image
                   src={certificate.src}
                   alt={`${certificate.title} certificate`}
                   width={480}

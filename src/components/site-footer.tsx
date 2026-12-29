@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getSetting } from "@/lib/settings";
 
 export async function SiteFooter() {
@@ -8,9 +9,9 @@ export async function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <div>
-          {logoUrl ? (
-            <img src={logoUrl} alt="Logo" className="footer-logo" />
-          ) : (
+{logoUrl ? (
+  <Image src={logoUrl} alt="Logo" className="footer-logo" width={120} height={32} />
+) : (
             <strong>hasib.live</strong>
           )}
           <p>

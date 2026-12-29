@@ -1,13 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { loginAction } from "@/app/actions/auth";
 import type { FormState } from "@/lib/form-state";
+import { PasswordStrengthMeter } from "@/components/password-strength-meter";
 
 const initialState: FormState = {};
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState<FormState, FormData>(loginAction, initialState);
+  const [password, setPassword] = useState("");
 
   return (
     <form action={formAction} className="form">
@@ -39,7 +41,9 @@ export function LoginForm() {
           required
           className="input"
           aria-invalid={state.fieldErrors?.password ? true : undefined}
+          onChange={(e) => setPassword(e.target.value)}
         />
+        <PasswordStrengthMeter password={password} />
         {state.fieldErrors?.password ? (
           <span className="field-error">{state.fieldErrors.password[0]}</span>
         ) : null}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Post } from "@prisma/client";
 
 export function PostCard({
@@ -10,11 +11,19 @@ export function PostCard({
 }) {
   return (
     <article className={`card post-card${featured ? " post-card-featured" : ""}`}>
-      {post.coverImage ? (
-        <div className="post-cover" style={{ backgroundImage: `url("${post.coverImage}")` }} />
-      ) : (
-        <div className="post-cover post-cover-gradient" />
-      )}
+      <div className="post-cover" style={{ position: "relative", height: "170px" }}>
+        {post.coverImage ? (
+          <Image
+            src={post.coverImage}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, 33vw"
+            style={{ objectFit: "cover" }}
+          />
+        ) : (
+          <div className="post-cover-gradient" style={{ width: "100%", height: "100%" }} />
+        )}
+      </div>
       <div className="post-card-body">
         <div className="meta-row">
           <time dateTime={post.createdAt.toISOString()}>

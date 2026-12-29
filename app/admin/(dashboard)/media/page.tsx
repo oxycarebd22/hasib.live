@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
+import Image from "next/image"
 import { cn } from "@/lib/utils"
 
 export default function MediaPage() {
@@ -73,7 +74,7 @@ export default function MediaPage() {
           <div className="grid three" style={{ marginTop: "1rem" }}>
             {uploads.map((u) => (
               <div key={u.url} className="card" style={{ padding: "0.5rem" }}>
-                <img src={u.url} alt={u.name} style={{ width: "100%", borderRadius: 6 }} />
+                <Image src={u.url} alt={u.name} width={300} height={200} style={{ width: "100%", height: "auto", borderRadius: 6 }} />
                 <p style={{ fontSize: "0.8rem", marginTop: "0.5rem", wordBreak: "break-all" }}>
                   {u.url}
                 </p>
