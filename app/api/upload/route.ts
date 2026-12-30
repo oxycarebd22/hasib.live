@@ -9,6 +9,15 @@ export const runtime = "nodejs";
 const UPLOAD_DIR = join(process.cwd(), "public", "uploads");
 const MAX_SIZE = 5 * 1024 * 1024;
 
+const trustedOrigins = (process.env.TRUSTED_ORIGINS ?? "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+function isAllowedOrigin(originUrl: string, reqUrlOrigin: string): boolean {
+  return originUrl === reqUrlOrigin || trustedOrigins.includes(originUrl);
+}
+
 const ALLOWED = new Map<string, (buf: Buffer) => boolean>([
   ["image/jpeg", (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
   ["image/png", (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47],
@@ -40,6 +49,26 @@ function detectType(buf: Buffer): string | null {
 
 export async function POST(req: Request) {
   try {
+    const secFetchSite = req.headers.get("sec-fetch-site");
+    if (secFetchSite === "cross-site") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const origin = req.headers.get("origin");
+    const reqUrlOrigin = new URL(req.url).origin;
+    if (!origin) {
+      return NextResponse.json({ error: "Origin required" }, { status: 403 });
+    }
+    let originUrl: string;
+    try {
+      originUrl = new URL(origin).origin;
+    } catch {
+      return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+    }
+    if (!isAllowedOrigin(originUrl, reqUrlOrigin)) {
+      return NextResponse.json({ error: "Forbidden origin" }, { status: 403 });
+    }
+
     try {
       await requireAdmin();
     } catch {

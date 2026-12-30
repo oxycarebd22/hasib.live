@@ -78,13 +78,13 @@ export function generateTOTP(secret: string, timeStep = 30, digits = 6): string 
   return otp.toString().padStart(digits, "0");
 }
 
-export function verifyTOTP(
+export function verifyTOTPStep(
   secret: string,
   token: string,
   window = 1,
   timeStep = 30,
   digits = 6,
-): boolean {
+): number | null {
   const now = Math.floor(Date.now() / 1000);
   const counter = Math.floor(now / timeStep);
 
@@ -106,9 +106,19 @@ export function verifyTOTP(
 
     const otp = (binary % Math.pow(10, digits)).toString().padStart(digits, "0");
     if (otp === token) {
-      return true;
+      return counter + i;
     }
   }
 
-  return false;
+  return null;
+}
+
+export function verifyTOTP(
+  secret: string,
+  token: string,
+  window = 1,
+  timeStep = 30,
+  digits = 6,
+): boolean {
+  return verifyTOTPStep(secret, token, window, timeStep, digits) !== null;
 }

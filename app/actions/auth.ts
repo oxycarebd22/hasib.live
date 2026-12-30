@@ -8,7 +8,15 @@ import { auditLog } from "@/lib/audit";
 import { verifyPassword } from "@/lib/password";
 import { createSession, destroySession } from "@/lib/session";
 import { loginSchema } from "@/lib/validation";
-import { verifyTOTP } from "@/lib/totp";
+import { verifyTOTP, verifyTOTPStep } from "@/lib/totp";
+import {
+  RATE_LIMIT_LOGIN_MAX,
+  RATE_LIMIT_LOGIN_WINDOW,
+  RATE_LIMIT_TOTP_MAX,
+  RATE_LIMIT_TOTP_WINDOW,
+  getTrustedClientIp,
+  rateLimit,
+} from "@/lib/rate-limit";
 import type { FormState } from "@/lib/form-state";
 
 export async function loginAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -19,6 +27,27 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
 
   if (!parsed.success) {
     return { error: "Enter a valid email and a password of at least 8 characters." };
+  }
+
+  const headerStore = await headers();
+  const ip = getTrustedClientIp(
+    new Request("http://localhost", {
+      headers: {
+        "x-real-ip": headerStore.get("x-real-ip") ?? "",
+        "x-forwarded-for": headerStore.get("x-forwarded-for") ?? "",
+      },
+    }),
+  );
+
+  const loginLimit = await rateLimit(`login:ip:${ip}`, {
+    limit: RATE_LIMIT_LOGIN_MAX,
+    windowSeconds: RATE_LIMIT_LOGIN_WINDOW,
+  });
+
+  if (!loginLimit.allowed) {
+    // Server Actions cannot set an HTTP status; return the error so the UI can
+    // display it. API routes should return 429 directly.
+    return { error: "Too many login attempts. Try again later." };
   }
 
   const admin = await prisma.admin.findUnique({
@@ -54,17 +83,35 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     if (!totpCode) {
       return { error: "Two-factor authentication is enabled. Enter your 6-digit code." };
     }
-    if (!verifyTOTP(admin.totpSecret, totpCode)) {
+
+    const totpLimit = await rateLimit(`totp:ip:${ip}`, {
+      limit: RATE_LIMIT_TOTP_MAX,
+      windowSeconds: RATE_LIMIT_TOTP_WINDOW,
+    });
+
+    if (!totpLimit.allowed) {
+      return { error: "Too many two-factor authentication attempts. Try again later." };
+    }
+
+    const step = verifyTOTPStep(admin.totpSecret, totpCode);
+    if (step === null) {
       return { error: "Invalid two-factor authentication code." };
+    }
+
+    const updated = await prisma.admin.updateMany({
+      where: {
+        id: admin.id,
+        OR: [{ totpLastUsedStep: null }, { totpLastUsedStep: { lt: step } }],
+      },
+      data: { totpLastUsedStep: step },
+    });
+
+    if (updated.count === 0) {
+      return { error: "This authentication code has already been used." };
     }
   }
 
-  const headerStore = await headers();
   const userAgent = headerStore.get("user-agent");
-  const ip =
-    headerStore.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headerStore.get("x-real-ip") ??
-    null;
 
   await prisma.admin.update({
     where: { id: admin.id },

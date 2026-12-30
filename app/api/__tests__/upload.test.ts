@@ -39,7 +39,7 @@ async function postFile(name: string, type: string, bytes: Uint8Array) {
     new Request("http://localhost/api/upload", {
       method: "POST",
       body,
-      headers: { "content-type": contentType },
+      headers: { "content-type": contentType, origin: "http://localhost" },
     }),
   );
 }
