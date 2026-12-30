@@ -3,6 +3,8 @@ import { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
 
+const cdata = (str: string) => str.replaceAll("]]>", "]]]]><![CDATA[>");
+
 export async function GET() {
   const posts = await prisma.post.findMany({
     where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] },
@@ -19,13 +21,13 @@ export async function GET() {
       const pubDate = post.createdAt.toUTCString();
       return `
     <item>
-      <title><![CDATA[${post.title}]]></title>
+      <title><![CDATA[${cdata(post.title)}]]></title>
       <link>${baseUrl}/blog/${post.slug}</link>
       <guid isPermaLink="false">${baseUrl}/blog/${post.slug}</guid>
       <pubDate>${pubDate}</pubDate>
-      <dc:creator><![CDATA[${post.author.email}]]></dc:creator>
-      <description><![CDATA[${post.excerpt}]]></description>
-      <content:encoded><![CDATA[${post.content}]]></content:encoded>
+      <dc:creator><![CDATA[${cdata(post.author.email)}]]></dc:creator>
+      <description><![CDATA[${cdata(post.excerpt)}]]></description>
+      <content:encoded><![CDATA[${cdata(post.content)}]]></content:encoded>
     </item>
     `;
     })

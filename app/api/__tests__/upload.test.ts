@@ -1,27 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import * as fsPromises from "fs/promises";
+import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
+import { revalidatePath } from "next/cache";
 import { requireAdmin as testRequireAdmin } from "@/lib/auth";
+import { POST } from "../upload/route";
+import { readdirSync, readFileSync, unlinkSync, rmdirSync } from "fs";
+import { join } from "path";
 
 vi.mock("@/lib/auth", () => ({
   requireAdmin: vi.fn(),
 }));
 
-const mockedWriteFile = vi.spyOn(fsPromises, "writeFile").mockResolvedValue(undefined);
-const mockedMkdir = vi.spyOn(fsPromises, "mkdir").mockResolvedValue(undefined);
 const mockedRequireAdmin = testRequireAdmin as unknown as ReturnType<typeof vi.fn>;
+const mockedRevalidatePath = revalidatePath as unknown as ReturnType<typeof vi.fn>;
 
-let POST: any;
-beforeEach(async () => {
-  vi.clearAllMocks();
-  mockedWriteFile.mockResolvedValue(undefined);
-  mockedMkdir.mockResolvedValue(undefined);
-  mockedRequireAdmin.mockReset();
-  mockedRequireAdmin.mockResolvedValue({ id: "x", email: "a@b.c" });
-  if (!POST) {
-    POST = (await import("../upload/route")).POST;
-  }
-});
-
+const UPLOAD_DIR = join(process.cwd(), "public", "uploads");
 const PNG_SIG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 const JPEG_SIG = new Uint8Array([0xff, 0xd8, 0xff]);
 const BOUNDARY = "----uploadtestboundary";
@@ -53,13 +44,34 @@ async function postFile(name: string, type: string, bytes: Uint8Array) {
   );
 }
 
+function cleanupUploads() {
+  try {
+    for (const entry of readdirSync(UPLOAD_DIR)) {
+      unlinkSync(join(UPLOAD_DIR, entry));
+    }
+    rmdirSync(UPLOAD_DIR);
+  } catch {
+    // ignore if absent
+  }
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockedRequireAdmin.mockReset();
+  mockedRequireAdmin.mockResolvedValue({ id: "x", email: "a@b.c" });
+});
+
+afterAll(() => {
+  cleanupUploads();
+});
+
 describe("POST /api/upload", () => {
   it("returns 401 and does not write when requireAdmin rejects", async () => {
     mockedRequireAdmin.mockRejectedValue(new Error("no session"));
     const res = await postFile("image.png", "image/png", PNG_SIG);
     expect(res.status).toBe(401);
-    expect(mockedWriteFile).not.toHaveBeenCalled();
-    expect(mockedMkdir).not.toHaveBeenCalled();
+    expect(mockedRevalidatePath).not.toHaveBeenCalled();
+    cleanupUploads();
   });
 
   it("writes file and returns url with /uploads/ prefix", async () => {
@@ -67,23 +79,25 @@ describe("POST /api/upload", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.url).toMatch(/^\/uploads\//);
-    expect(mockedWriteFile).toHaveBeenCalledTimes(1);
-    const [filepath, content] = mockedWriteFile.mock.calls[0];
-    expect(filepath).toBeTruthy();
-    expect(Buffer.isBuffer(content)).toBe(true);
-    expect(mockedMkdir).toHaveBeenCalledTimes(1);
+    expect(json.filename).toMatch(/^(\d+)-image\.png$/);
+    const written = readFileSync(join(UPLOAD_DIR, json.filename));
+    expect(written).toEqual(Buffer.from(PNG_SIG));
+    expect(mockedRevalidatePath).toHaveBeenCalledWith("/admin/settings");
+    expect(mockedRevalidatePath).toHaveBeenCalledWith("/admin/media");
   });
 
   it("rejects SVG declared type", async () => {
     const res = await postFile("image.svg", "image/svg+xml", new Uint8Array(10));
     expect(res.status).toBe(400);
-    expect(mockedWriteFile).not.toHaveBeenCalled();
+    expect(mockedRevalidatePath).not.toHaveBeenCalled();
+    cleanupUploads();
   });
 
   it("rejects mismatched signature vs declared type", async () => {
     const res = await postFile("x.png", "image/png", JPEG_SIG);
     expect(res.status).toBe(400);
-    expect(mockedWriteFile).not.toHaveBeenCalled();
+    expect(mockedRevalidatePath).not.toHaveBeenCalled();
+    cleanupUploads();
   });
 
   it("returns 413 for oversize file", async () => {
@@ -93,23 +107,27 @@ describe("POST /api/upload", () => {
       new Uint8Array(6 * 1024 * 1024),
     );
     expect(res.status).toBe(413);
-    expect(mockedWriteFile).not.toHaveBeenCalled();
+    expect(mockedRevalidatePath).not.toHaveBeenCalled();
+    cleanupUploads();
   });
 
   it("returns 400 for empty file", async () => {
     const res = await postFile("empty.png", "image/png", new Uint8Array(0));
     expect(res.status).toBe(400);
-    expect(mockedWriteFile).not.toHaveBeenCalled();
+    expect(mockedRevalidatePath).not.toHaveBeenCalled();
+    cleanupUploads();
   });
 
   it("sanitizes dangerous filename", async () => {
     const res = await postFile("../../etc/passwd.png", "image/png", PNG_SIG);
     expect(res.status).toBe(200);
-    const [filepath] = mockedWriteFile.mock.calls[0];
-    expect(String(filepath)).toContain("-passwd.png");
-    expect(String(filepath)).not.toContain("..");
     const json = await res.json();
     expect(json.url).toMatch(/^\/uploads\//);
+    expect(json.filename).toMatch(/^(\d+)-passwd\.png$/);
+    expect(json.filename).not.toContain("..");
+    expect(json.filename).not.toContain("/");
+    const written = readFileSync(join(UPLOAD_DIR, json.filename));
+    expect(written).toEqual(Buffer.from(PNG_SIG));
     expect(json.url).not.toContain("..");
   });
 });
