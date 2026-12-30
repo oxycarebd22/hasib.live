@@ -1,18 +1,51 @@
 import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
+import { join, basename, extname } from "path";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
 const UPLOAD_DIR = join(process.cwd(), "public", "uploads");
+const MAX_SIZE = 5 * 1024 * 1024;
+
+const ALLOWED = new Map<string, (buf: Buffer) => boolean>([
+  ["image/jpeg", (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
+  ["image/png", (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47],
+  ["image/gif", (b) => b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38],
+  [
+    "image/webp",
+    (b) =>
+      b[0] === 0x52 &&
+      b[1] === 0x49 &&
+      b[2] === 0x46 &&
+      b[3] === 0x46 &&
+      b[8] === 0x57 &&
+      b[9] === 0x45 &&
+      b[10] === 0x42 &&
+      b[11] === 0x50,
+  ],
+]);
 
 async function ensureDir() {
   await mkdir(UPLOAD_DIR, { recursive: true });
 }
 
+function detectType(buf: Buffer): string | null {
+  for (const [type, check] of ALLOWED) {
+    if (check(buf)) return type;
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
+    try {
+      await requireAdmin();
+    } catch {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await ensureDir();
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
@@ -21,17 +54,31 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
 
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
-    if (!allowed.includes(file.type)) {
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json({ error: "File too large" }, { status: 413 });
+    }
+
+    const declared = file.type;
+    if (!ALLOWED.has(declared)) {
       return NextResponse.json({ error: "Unsupported file type" }, { status: 400 });
     }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+    const detected = detectType(buffer);
+    if (!detected) {
+      return NextResponse.json({ error: "Invalid file signature" }, { status: 400 });
+    }
+    if (detected !== declared) {
+      return NextResponse.json({ error: "Type mismatch" }, { status: 400 });
+    }
+
+    const safeBase = basename(file.name).replace(/[^a-zA-Z0-9.-]/g, "_");
+    const ext = extname(safeBase);
+    const nameWithoutExt = safeBase.slice(0, safeBase.length - ext.length);
     const timestamp = Date.now();
-    const filename = `${timestamp}-${safeName}`;
+    const filename = `${timestamp}-${nameWithoutExt}${ext}`;
     const filepath = join(UPLOAD_DIR, filename);
 
     await writeFile(filepath, buffer);

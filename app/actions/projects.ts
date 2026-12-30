@@ -109,7 +109,7 @@ export async function updateProjectAction(_prev: FormState, formData: FormData):
 }
 
 export async function deleteProjectAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const id = String(formData.get("id") ?? "");
 
@@ -120,6 +120,7 @@ export async function deleteProjectAction(formData: FormData): Promise<void> {
       action: "DELETE",
       entity: "Project",
       entityId: id,
+      actorId: admin.id,
     });
   } catch (error) {
     if (typeof error === "object" && error !== null && (error as { code?: string }).code === "P2025") {

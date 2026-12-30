@@ -552,8 +552,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <main
         className={cn(
           "admin-content min-w-0 pt-16",
-          `lg:ml-[${sidebarWidth}px]`
+          "lg:ml-[var(--sw)]"
         )}
+        style={{ "--sw": `${sidebarWidth}px` } as React.CSSProperties}
       >
         <div className="page-header">
           <div>

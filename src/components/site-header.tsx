@@ -22,10 +22,7 @@ export async function SiteHeader() {
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand">
-import Image from "next/image";
-// ... (keep existing imports)
 
-// Replace the img tag:
 {logoUrl ? (
   <Image src={logoUrl} alt="Logo" className="brand-logo" width={34} height={34} />
 ) : (

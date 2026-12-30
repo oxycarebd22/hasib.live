@@ -20,7 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
   const posts = await prisma.post.findMany({
-    where: { published: true },
+    where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] },
     orderBy: { createdAt: "desc" },
   });
 

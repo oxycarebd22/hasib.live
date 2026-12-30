@@ -39,7 +39,7 @@ export default async function HomePage() {
       orderBy: { createdAt: "desc" },
       take: 3,
     }),
-    prisma.post.count({ where: { published: true } }),
+    prisma.post.count({ where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] } }),
     prisma.project.count(),
   ]);
 

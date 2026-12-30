@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const posts = await prisma.post.findMany({
-    where: { published: true },
+    where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }] },
     orderBy: { createdAt: "desc" },
     take: 50,
     include: { author: true },

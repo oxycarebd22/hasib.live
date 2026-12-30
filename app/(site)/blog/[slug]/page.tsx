@@ -15,11 +15,11 @@ export async function metadata({ params }: { params: Promise<{ slug: string }> }
   const { slug } = await params;
   const post = await prisma.post.findUnique({
     where: { slug },
-    select: { title: true, excerpt: true, createdAt: true, tags: true, author: { select: { email: true } } },
+    select: { title: true, excerpt: true, createdAt: true, tags: true, published: true, status: true, publishAt: true, author: { select: { email: true } } },
   });
 
-  if (!post) {
-    return { title: "Post not found" };
+  if (!post || !post.published || post.status !== "published" || (post.publishAt && post.publishAt > new Date())) {
+    notFound();
   }
 
   const url = `https://hasib.live/blog/${slug}`;
@@ -55,7 +55,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     include: { author: true },
   });
 
-  if (!post || !post.published) {
+  if (!post || !post.published || post.status !== "published" || (post.publishAt && post.publishAt > new Date())) {
     notFound();
   }
 
@@ -67,6 +67,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const relatedPosts = await prisma.post.findMany({
     where: {
       published: true,
+      status: "published",
+      OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }],
       id: { not: post.id },
       tags: { hasSome: post.tags },
     },
@@ -77,12 +79,12 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const [prevPost, nextPost] = await Promise.all([
     prisma.post.findFirst({
-      where: { published: true, createdAt: { lt: post.createdAt } },
+      where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }], createdAt: { lt: post.createdAt } },
       orderBy: { createdAt: "desc" },
       select: { slug: true, title: true },
     }),
     prisma.post.findFirst({
-      where: { published: true, createdAt: { gt: post.createdAt } },
+      where: { published: true, status: "published", OR: [{ publishAt: null }, { publishAt: { lte: new Date() } }], createdAt: { gt: post.createdAt } },
       orderBy: { createdAt: "asc" },
       select: { slug: true, title: true },
     }),

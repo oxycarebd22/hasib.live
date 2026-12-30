@@ -112,7 +112,7 @@ export async function updatePostAction(_prev: FormState, formData: FormData): Pr
 }
 
 export async function deletePostAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const id = String(formData.get("id") ?? "");
 
@@ -123,6 +123,7 @@ export async function deletePostAction(formData: FormData): Promise<void> {
       action: "DELETE",
       entity: "Post",
       entityId: id,
+      actorId: admin.id,
     });
   } catch (error) {
     if (typeof error === "object" && error !== null && (error as { code?: string }).code === "P2025") {
@@ -138,7 +139,7 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 }
 
 export async function bulkDeletePostsAction(formData: FormData): Promise<void> {
-  await requireAdmin();
+  const admin = await requireAdmin();
 
   const ids = formData.getAll("ids").map(String).filter(Boolean);
 
@@ -151,6 +152,7 @@ export async function bulkDeletePostsAction(formData: FormData): Promise<void> {
   await auditLog({
     action: "DELETE",
     entity: "Post",
+    actorId: admin.id,
     metadata: { bulk: true, count: ids.length },
   });
 
@@ -176,11 +178,11 @@ export async function togglePostAction(formData: FormData): Promise<void> {
   });
 
   await auditLog({
-    action: post.published ? "DELETE" : "UPDATE",
+    action: "UPDATE",
     entity: "Post",
     entityId: id,
     actorId: admin.id,
-    metadata: { published: !post.published },
+    metadata: { published: !post.published, toggled: true },
   });
 
   revalidatePath("/");
