@@ -20,6 +20,7 @@ model Admin {
   lockedUntil  DateTime?
   totpSecret   String?
   totpEnabled  Boolean   @default(false)
+  totpLastUsedStep Int?
   createdAt    DateTime  @default(now())
   posts        Post[]
   projects     Project[]
