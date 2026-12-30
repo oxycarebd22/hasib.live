@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AuditPage() {
+  await requirePermission("audit:read");
   const [logs, actorStats] = await Promise.all([
     prisma.auditLog.findMany({
       orderBy: { createdAt: "desc" },

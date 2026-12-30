@@ -33,7 +33,7 @@ function parseProject(formData: FormData) {
 }
 
 export async function createProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("projects:write");
   const parsed = parseProject(formData);
 
   if (!parsed.success) {
@@ -68,7 +68,7 @@ export async function createProjectAction(_prev: FormState, formData: FormData):
 }
 
 export async function updateProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("projects:write");
   const id = String(formData.get("id") ?? "");
   const parsed = parseProject(formData);
 
@@ -109,7 +109,7 @@ export async function updateProjectAction(_prev: FormState, formData: FormData):
 }
 
 export async function deleteProjectAction(formData: FormData): Promise<void> {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("projects:write");
 
   const id = String(formData.get("id") ?? "");
 

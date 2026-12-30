@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { requirePermission } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { deletePostAction, togglePostAction } from "@/app/actions/posts"
 import { DataTable } from "@/components/ui/data-table"
@@ -27,6 +28,7 @@ export default async function AdminPostsPage({
 }: {
   searchParams: Promise<SearchParams>
 }) {
+  await requirePermission("posts:read")
   const { created, updated, deleted, missing } = await searchParams
   const posts = await prisma.post.findMany({
     orderBy: { createdAt: "desc" },

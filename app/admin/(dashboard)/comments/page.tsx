@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function CommentsPage() {
+  await requirePermission("messages:read");
   await requireAdmin();
 
   const comments = await prisma.comment.findMany({

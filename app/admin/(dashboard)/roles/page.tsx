@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/prisma";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function RolesPage() {
+  await requirePermission("roles:read");
   const roles = await prisma.role.findMany({
     orderBy: { name: "asc" },
     include: { _count: { select: { admins: true } } },

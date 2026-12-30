@@ -1,9 +1,11 @@
+import { requirePermission } from "@/lib/auth";
 import { getAllSettings } from "@/lib/settings";
 import { SettingsForm } from "@/components/settings-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requirePermission("settings:read");
   const settings = await getAllSettings();
 
   return (

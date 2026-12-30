@@ -1,9 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewsletterPage() {
+  await requirePermission("posts:read");
   await requireAdmin();
 
   const subscribers = await prisma.newsletterSubscriber.findMany({

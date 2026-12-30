@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { deleteProjectAction } from "@/app/actions/projects";
 import { DeleteButton } from "@/components/delete-button";
+import { requirePermission } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export default async function AdminProjectsPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
+  await requirePermission("projects:read");
   const { created, updated, deleted, missing } = await searchParams;
   const projects = await prisma.project.findMany({
     orderBy: { createdAt: "desc" },
