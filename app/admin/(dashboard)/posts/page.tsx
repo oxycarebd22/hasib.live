@@ -39,22 +39,22 @@ export default async function AdminPostsPage({
       key: "published",
       label: "Status",
       sortable: true,
-      render: (value) => (
+      render: (value: unknown) => (
         <span className={`pill ${(value as boolean) ? "pill-success" : ""}`}>
           {(value as boolean) ? "Published" : "Draft"}
         </span>
       ),
     },
-    { key: "author", label: "Author", render: (v) => (v as { email: string }).email },
+    { key: "author", label: "Author", render: (v: unknown) => (v as { email: string }).email },
     {
       key: "updatedAt",
       label: "Updated",
-      render: (v) => new Date(v as string).toLocaleDateString(),
+      render: (v: unknown) => new Date(v as string).toLocaleDateString(),
     },
     {
       key: "actions",
       label: "Actions",
-      render: (_value, row) => {
+      render: (_value: unknown, row: unknown) => {
         const post = row as unknown as PostRow
         return (
           <div className="table-actions">

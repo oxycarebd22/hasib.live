@@ -13,6 +13,7 @@ import {
   ClipboardList,
   FileText,
   Folder,
+  Image as ImageIcon,
   Inbox,
   LayoutDashboard,
   Lock,

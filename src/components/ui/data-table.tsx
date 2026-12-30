@@ -26,7 +26,7 @@ interface DataTableProps<T> {
   className?: string
 }
 
-export function DataTable<T extends { [key: string]: unknown }>({
+export function DataTable<T extends object>({
   columns,
   data,
   pageSize = 10,
@@ -54,10 +54,12 @@ export function DataTable<T extends { [key: string]: unknown }>({
   const sortedData = useMemo(() => {
     if (!sort) return data
     return [...data].sort((a, b) => {
-      const av = a[sort.key]
-      const bv = b[sort.key]
-      if (av < bv) return sort.dir === "asc" ? -1 : 1
-      if (av > bv) return sort.dir === "asc" ? 1 : -1
+      const av = (a as Record<string, unknown>)[sort.key]
+      const bv = (b as Record<string, unknown>)[sort.key]
+      const aVal = av as string | number | boolean
+      const bVal = bv as string | number | boolean
+      if (aVal < bVal) return sort.dir === "asc" ? -1 : 1
+      if (aVal > bVal) return sort.dir === "asc" ? 1 : -1
       return 0
     })
   }, [data, sort])
@@ -163,7 +165,9 @@ export function DataTable<T extends { [key: string]: unknown }>({
                   )}
                   {columns.map((col) => (
                     <td key={col.key} className={cn("p-3", col.className)}>
-                      {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? "")}
+                      {col.render
+                        ? col.render((row as Record<string, unknown>)[col.key], row)
+                        : String((row as Record<string, unknown>)[col.key] ?? "")}
                     </td>
                   ))}
                   <td className="p-3 table-actions" />

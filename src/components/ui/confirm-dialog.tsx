@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { Trash2 } from "lucide-react"
 import {
   DialogContent,
@@ -30,8 +29,10 @@ export function ConfirmDialog({
   label = "item",
   loading = false,
 }: ConfirmDialogProps) {
+  if (!open) return null
+
   return (
-    <DialogContent open={open} onOpenChange={onClose}>
+    <DialogContent>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>
@@ -40,11 +41,7 @@ export function ConfirmDialog({
       </DialogHeader>
       <DialogClose onClick={onClose} />
       <div className="flex items-center justify-end gap-2 pt-4">
-        <Button
-          variant="outline"
-          onClick={onClose}
-          disabled={loading}
-        >
+        <Button variant="outline" onClick={onClose} disabled={loading}>
           Cancel
         </Button>
         <Button

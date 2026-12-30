@@ -115,8 +115,6 @@ export default async function AdminDashboardPage() {
     },
   ]
 
-  const totalViews = pageViews.reduce((sum, d) => sum + d._count, 0)
-
   return (
     <div className="admin-page">
       <div className="page-header">
